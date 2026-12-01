@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Órbita — Calendario perpetuo orbital</title>
 <meta name="description" content="Calendario perpetuo orbital: el año es una órbita y hoy es un planeta. Tres anillos de acero para día, mes y semana, fases de la Luna, lunas llenas con nombre y lluvias de meteoros. Todo en local, sin conexión.">
-<meta name="theme-color" content="#050510">
+<meta name="theme-color" content="#080d18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Órbita">
@@ -14,12 +14,12 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-  :root { --ink: #e8f5ee; --muted: #9aa0ba; --green: #3ddc84; --violet: #c9a7ff; --gold: #ffd76a; --cyan: #7fe7ff; }
+  :root { --ink: #edf4f6; --muted: #9aaebb; --green: #70d6b5; --violet: #b8aed8; --gold: #f2c879; --cyan: #92c9d6; --panel: rgba(14,22,34,.9); --line: rgba(159,181,194,.2); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { min-height: 100%; }
   body {
-    background: #050510; color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #080d18; color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     min-height: 100dvh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
   }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -27,13 +27,13 @@
   .nebula { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
   .nebula::before {
     content: ""; position: absolute; width: 70vmin; height: 70vmin; left: -20vmin; top: -10vmin;
-    background: radial-gradient(circle, rgba(179,136,255,.10) 0%, rgba(179,136,255,0) 65%);
+    background: radial-gradient(circle, rgba(184,174,216,.09) 0%, rgba(184,174,216,0) 65%);
   }
   .nebula::after {
     content: ""; position: absolute; width: 80vmin; height: 80vmin; right: -25vmin; bottom: -15vmin;
-    background: radial-gradient(circle, rgba(61,220,132,.07) 0%, rgba(61,220,132,0) 65%);
+    background: radial-gradient(circle, rgba(112,214,181,.07) 0%, rgba(112,214,181,0) 65%);
   }
-  .app { position: relative; z-index: 1; width: 100%; max-width: 520px; padding: max(14px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
+  .app { position: relative; z-index: 1; width: 100%; max-width: 560px; padding: max(14px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
 
   svg#orbita { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
   svg#orbita.dragging { cursor: grabbing; }
@@ -47,41 +47,55 @@
 
   .card {
     margin-top: 10px; padding: 14px 16px; border-radius: 16px;
-    border: 1px solid rgba(179,136,255,.4); background: rgba(8,8,22,.84);
+    border: 1px solid rgba(159,181,194,.2); background: linear-gradient(145deg, rgba(18,28,43,.94), rgba(10,16,27,.94));
+    box-shadow: 0 12px 32px rgba(0,0,0,.2);
   }
-  .card-date { font-size: 22px; font-weight: 800; line-height: 1.25; }
+  .card-date { font-size: 21px; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; }
   .hoy-tag {
     display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 9px;
-    font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #050510; background: var(--green); border-radius: 999px;
+    font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #080d18; background: var(--green); border-radius: 999px;
   }
   .card-sub { margin-top: 2px; font-size: 14px; color: var(--muted); }
-  .card-moon { margin-top: 10px; font-size: 16px; color: #c9d1d9; }
+  .card-moon { margin-top: 10px; font-size: 16px; color: #c6d2d8; }
   .card-moon b { color: var(--gold); font-weight: 700; }
-  .card-events { margin-top: 8px; font-size: 15px; line-height: 1.5; }
-  .card-events div { margin-top: 2px; }
-  .ev-luna { color: var(--gold); }
-  .ev-lluvia { color: var(--violet); }
-  .ev-cometa { color: var(--cyan); }
+  .card-events { display:grid; gap:7px; margin-top:10px; font-size:13px; line-height:1.35; }
+  .card-events:empty { display:none; }
+  .card-events div { display:flex; align-items:center; gap:8px; width:fit-content; max-width:100%; padding:6px 9px; border:1px solid rgba(242,200,121,.3); border-radius:8px; background:rgba(242,200,121,.08); }
+  .ev-luna { color: #f4d89d; }
+  .ev-lluvia { color: #d1c8ee; border-color:rgba(184,174,216,.3)!important; background:rgba(184,174,216,.08)!important; }
+  .ev-cometa { color: var(--cyan); border-color:rgba(146,201,214,.28)!important; background:rgba(146,201,214,.08)!important; }
   .card-next { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); font-size: 14px; color: var(--muted); line-height: 1.45; }
   .card-note { margin-top: 6px; font-size: 12px; color: var(--muted); }
 
+  .events-legend { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:0 0 7px; color:var(--muted); font-size:10px; }
+  .events-legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend-fullmoon { width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff4d6 0 18%, #f2c879 45%, #c58c58 100%); box-shadow:0 0 8px rgba(242,200,121,.55); }
+  .legend-meteor { color:#b8aed8; font-size:15px; font-style:normal; line-height:1; }
+  .legend-comet { color:#92c9d6; font-size:14px; font-style:normal; line-height:1; }
   .steppers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .stepper { border: 1px solid rgba(179,136,255,.35); border-radius: 14px; background: rgba(8,8,22,.84); padding: 6px; }
+  .stepper { border: 1px solid var(--line); border-radius: 11px; background: rgba(15,23,36,.78); padding: 6px; }
   .stepper .lbl { display: block; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
   .stepper .btns { display: flex; gap: 4px; }
   button { font: inherit; cursor: pointer; }
   button:focus-visible, .pick input:focus-visible + button { outline: 2px solid var(--gold); outline-offset: 2px; }
   .stepper button {
-    flex: 1; height: 44px; border-radius: 10px; border: 0; font-size: 24px; line-height: 1;
-    background: rgba(61,220,132,.13); color: var(--green);
+    flex: 1; height: 36px; border-radius: 8px; border: 0; font-size: 18px; line-height: 1;
+    background: rgba(112,214,181,.13); color: var(--green);
   }
-  .stepper button:active { background: rgba(61,220,132,.3); }
+  .stepper button:active { background: rgba(112,214,181,.3); }
+  .stepper button svg { display:block; width:17px; height:17px; margin:auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .actions button {
-    height: 46px; border-radius: 14px; font-size: 15px; font-weight: 700;
-    border: 1px solid rgba(179,136,255,.8); color: var(--violet); background: rgba(24,16,44,.9);
+    height: 40px; border-radius: 11px; font-size: 14px; font-weight: 650;
+    border: 1px solid rgba(184,174,216,.36); color: #d4cbed; background: linear-gradient(145deg, rgba(34,36,55,.82), rgba(20,25,39,.9));
   }
-  .actions button:active { background: rgba(179,136,255,.28); }
+  .actions button:active { background: rgba(184,174,216,.2); }
+
+  .action-icon { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+  .action-icon svg { width:16px; height:16px; flex:none; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+
   .pick { position: relative; display: block; }
   .pick button { width: 100%; }
   .pick input { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; }
@@ -98,24 +112,24 @@
 <canvas id="sky"></canvas>
 <div class="nebula"></div>
 <main class="app">
-  <h1 class="sr-only">Órbita, calendario perpetuo</h1>
-
-  <svg id="orbita" viewBox="0 0 440 440" role="application" tabindex="0" aria-label="Calendario orbital del año">
+<svg id="orbita" viewBox="0 0 440 440" role="application" tabindex="0" aria-label="Calendario orbital del año">
     <defs>
       <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#ffd76a" stop-opacity=".5"/>
-        <stop offset="60%" stop-color="#ffb347" stop-opacity=".15"/>
-        <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+        <stop offset="0%" stop-color="#f2c879" stop-opacity=".5"/>
+        <stop offset="60%" stop-color="#dea96b" stop-opacity=".15"/>
+        <stop offset="100%" stop-color="#dea96b" stop-opacity="0"/>
       </radialGradient>
-      <radialGradient id="planetGrad" cx="38%" cy="32%" r="80%">
-        <stop offset="0%" stop-color="#d8ffe9"/>
-        <stop offset="45%" stop-color="#3ddc84"/>
-        <stop offset="100%" stop-color="#1d9e56"/>
+      <radialGradient id="planetGrad" cx="34%" cy="28%" r="78%">
+        <stop offset="0%" stop-color="#f1fff9"/>
+        <stop offset="35%" stop-color="#a0e9d1"/>
+        <stop offset="70%" stop-color="#55c4a0"/>
+        <stop offset="100%" stop-color="#287e73"/>
       </radialGradient>
-      <linearGradient id="cometTail" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#7fe7ff" stop-opacity=".9"/>
-        <stop offset="100%" stop-color="#7fe7ff" stop-opacity="0"/>
-      </linearGradient>
+      <radialGradient id="sunCore" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#fff6d9"/><stop offset="45%" stop-color="#f2c879"/><stop offset="100%" stop-color="#b97852"/></radialGradient>
+      <radialGradient id="moonEvent" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#fffdf2"/><stop offset="50%" stop-color="#f5dfae"/><stop offset="100%" stop-color="#b88754"/></radialGradient>
+      <linearGradient id="meteorEvent" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#8f83b9" stop-opacity="0"/><stop offset=".75" stop-color="#c9bee9"/><stop offset="1" stop-color="#f2eaff"/></linearGradient>
+      <linearGradient id="cometTail" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#92c9d6" stop-opacity="0"/><stop offset=".7" stop-color="#92c9d6" stop-opacity=".55"/><stop offset="1" stop-color="#e2fbff"/></linearGradient>
+      <filter id="celestialGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#f2f2f5"/>
         <stop offset="35%" stop-color="#b9b9c2"/>
@@ -123,11 +137,16 @@
         <stop offset="75%" stop-color="#d7d7dd"/>
         <stop offset="100%" stop-color="#a9a9b3"/>
       </linearGradient>
-      <linearGradient id="wood" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#c98f4e"/>
-        <stop offset="70%" stop-color="#8a5a2e"/>
-        <stop offset="100%" stop-color="#7a4e26"/>
+      <filter id="selectorShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".45"/></filter>
+      <linearGradient id="selectorGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1b2b3a" stop-opacity=".97"/>
+        <stop offset="100%" stop-color="#101923" stop-opacity=".97"/>
       </linearGradient>
+      <linearGradient id="selectorActive" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a0e9d1"/>
+        <stop offset="100%" stop-color="#70d6b5"/>
+      </linearGradient>
+
       <clipPath id="moonClip"><circle cx="220" cy="220" r="46"/></clipPath>
     </defs>
     <g id="stars"></g>
@@ -144,29 +163,31 @@
     <g id="ringMonth" class="ring"></g>
     <g id="ringWeek" class="ring"></g>
     <g id="slider" pointer-events="none">
-      <rect x="201" y="70" width="38" height="96" rx="10" fill="url(#wood)" stroke="rgba(0,0,0,.55)" stroke-width="1"/>
-      <rect x="205" y="76" width="30" height="24" rx="4" fill="#ddd6cb"/>
-      <rect x="205" y="108" width="30" height="24" rx="4" fill="#ddd6cb"/>
-      <rect x="205" y="140" width="30" height="24" rx="4" fill="#ddd6cb"/>
-      <text id="slDay" x="220" y="88" fill="#2b2b2b" font-size="14" font-weight="800" text-anchor="middle" dominant-baseline="central">—</text>
-      <text id="slMonth" x="220" y="120" fill="#2b2b2b" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="central">—</text>
-      <text id="slWeek" x="220" y="152" fill="#2b2b2b" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="central">—</text>
+      <rect x="201" y="74" width="38" height="88" rx="11" fill="url(#selectorGlass)" stroke="rgba(190,211,222,.42)" stroke-width="1.1" filter="url(#selectorShadow)"/>
+      <path d="M205 104h30M205 132h30" stroke="rgba(190,211,222,.16)" stroke-width="1"/>
+      <rect x="205" y="78" width="30" height="24" rx="7" fill="url(#selectorActive)"/>
+      <text id="slDay" x="220" y="90" fill="#10251f" font-size="14" font-weight="800" text-anchor="middle" dominant-baseline="central">—</text>
+      <text id="slMonth" x="220" y="118" fill="#e4edf0" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">—</text>
+      <text id="slWeek" x="220" y="146" fill="#aabac4" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">—</text>
     </g>
-    <circle cx="220" cy="220" r="62" fill="url(#sunGlow)" pointer-events="none"/>
+    <circle cx="220" cy="220" r="59" fill="url(#sunGlow)" pointer-events="none"/><circle cx="220" cy="220" r="11" fill="url(#sunCore)" filter="url(#celestialGlow)" pointer-events="none"/>
     <g id="moon" pointer-events="none">
       <g clip-path="url(#moonClip)">
         <image href="moon-surface.png" x="174" y="174" width="92" height="92" preserveAspectRatio="xMidYMid slice"/>
-        <path id="moonShadow" d="" fill="#0b0b18" opacity=".94"/>
+        <path id="moonShadow" d="" fill="#080d18" opacity=".94"/>
       </g>
       <circle cx="220" cy="220" r="46" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
     </g>
     <g id="planet" class="planet" pointer-events="none">
-      <circle cx="0" cy="0" r="14" fill="#3ddc84" opacity=".22"/>
-      <circle cx="0" cy="0" r="8.5" fill="url(#planetGrad)" stroke="#d8ffe9" stroke-width="1"/>
-      <circle cx="-2.5" cy="-3" r="2.4" fill="#eafff3" opacity=".9"/>
+      <circle cx="0" cy="0" r="14" fill="#70d6b5" opacity=".16" filter="url(#celestialGlow)"/>
+      <circle cx="0" cy="0" r="8.5" fill="url(#planetGrad)" stroke="#e2fff6" stroke-width=".8"/>
+      <path d="M-5 2 Q-2 5 1 4 M1-5 Q4-4 5-2" fill="none" stroke="#276c64" stroke-width=".8" opacity=".5"/>
+      <ellipse cx="-3" cy="-3.5" rx="2.4" ry="1.4" transform="rotate(-35 -3 -3.5)" fill="#f1fff9" opacity=".8"/>
     </g>
-    <text id="hoyLabel" x="0" y="0" fill="#3ddc84" font-size="12" font-weight="700" text-anchor="middle" style="display:none">Hoy</text>
+    <text id="hoyLabel" x="0" y="0" fill="#70d6b5" font-size="12" font-weight="700" text-anchor="middle" style="display:none">Hoy</text>
   </svg>
+
+  <div class="events-legend" aria-label="Leyenda de eventos astronómicos"><span><i class="legend-fullmoon"></i>Luna llena</span><span><i class="legend-meteor">✦</i>Lluvia de meteoros</span><span><i class="legend-comet">☄</i>Cometa bisiesto</span></div>
 
   <section class="card" aria-live="polite">
     <div class="card-date" id="cardDate">—</div>
@@ -180,22 +201,22 @@
   <div class="steppers">
     <div class="stepper" role="group" aria-label="Día">
       <span class="lbl">Día</span>
-      <div class="btns"><button type="button" id="dayPrev" aria-label="Día anterior">‹</button><button type="button" id="dayNext" aria-label="Día siguiente">›</button></div>
+      <div class="btns"><button type="button" id="dayPrev" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" id="dayNext" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
     </div>
     <div class="stepper" role="group" aria-label="Mes">
       <span class="lbl">Mes</span>
-      <div class="btns"><button type="button" id="monPrev" aria-label="Mes anterior">‹</button><button type="button" id="monNext" aria-label="Mes siguiente">›</button></div>
+      <div class="btns"><button type="button" id="monPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" id="monNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
     </div>
     <div class="stepper" role="group" aria-label="Año">
       <span class="lbl">Año</span>
-      <div class="btns"><button type="button" id="yrPrev" aria-label="Año anterior">‹</button><button type="button" id="yrNext" aria-label="Año siguiente">›</button></div>
+      <div class="btns"><button type="button" id="yrPrev" aria-label="Año anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" id="yrNext" aria-label="Año siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
     </div>
   </div>
   <div class="actions">
-    <button type="button" id="btnToday">Hoy</button>
+    <button type="button" id="btnToday" class="action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5A8 8 0 1 1 17.7 6"/><path d="M20 4v5h-5"/><path d="M12 7v5l3 2"/></svg>Hoy</button>
     <div class="pick">
       <input type="date" id="datePick" min="1583-01-01" max="9999-12-31" tabindex="-1" aria-label="Elegir una fecha">
-      <button type="button" id="btnPick">Ir a una fecha</button>
+      <button type="button" id="btnPick" class="action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>Elegir fecha</button>
     </div>
   </div>
 
@@ -209,7 +230,7 @@ const $ = id => document.getElementById(id);
 const CX = 220, CY = 220, RX = 185, RY = 170;      // centro y radios de la órbita
 const MR = 46;                                       // radio de la Luna
 const RINGS = { day: 132, month: 100, week: 68 };   // anillos concéntricos: día (fuera), mes, semana (dentro)
-const GREEN = "#3ddc84";
+const GREEN = "#70d6b5";
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const MESES_C = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
@@ -380,7 +401,7 @@ let cometInfo = false;  // el usuario tocó el cometa
   for (let i = 0; i < 40; i++) {
     const x = (rnd() * 440).toFixed(1), y = (rnd() * 440).toFixed(1);
     const r = (0.5 + rnd() * 1.1).toFixed(2);
-    const c = rnd() < 0.7 ? "#ffffff" : (rnd() < 0.5 ? GREEN : "#b388ff");
+    const c = rnd() < 0.7 ? "#ffffff" : (rnd() < 0.5 ? GREEN : "#9a8cc4");
     s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" opacity="' + (0.25 + rnd() * 0.5).toFixed(2) + '"/>';
   }
   $("stars").innerHTML = s;
@@ -406,7 +427,7 @@ let cometInfo = false;  // el usuario tocó el cometa
       const t = rnd();
       const s = { x: rnd() * W, y: rnd() * H, r: 0.4 + rnd() * 1.3, base: 0.25 + rnd() * 0.65,
         tw: rnd() < 0.2 ? 0.5 + rnd() * 1.5 : 0, ph: rnd() * Math.PI * 2,
-        tint: t < 0.12 ? "#b388ff" : (t < 0.24 ? GREEN : "#ffffff") };
+        tint: t < 0.12 ? "#9a8cc4" : (t < 0.24 ? GREEN : "#ffffff") };
       if (s.tw && !reduce) twink.push(s); else star(o, s, s.base);
     }
     paint(0);
@@ -457,9 +478,9 @@ function buildRing(key, items, size, color, bold) {
   ringLabels[key] = Array.from(el.querySelectorAll("text"));
 }
 function buildRings() {
-  buildRing("day", Array.from({ length: 31 }, (_, i) => String(i + 1)), 12, "#93b3a3", false);
-  buildRing("month", MESES_C, 12, "#a99bd0", true);
-  buildRing("week", SEMANA_C, 12, "#a99bd0", true);
+  buildRing("day", Array.from({ length: 31 }, (_, i) => String(i + 1)), 12, "#91b9ab", false);
+  buildRing("month", MESES_C, 12, "#a89fc4", true);
+  buildRing("week", SEMANA_C, 12, "#a89fc4", true);
 }
 function spin(key, idx) {
   const target = -idx * 360 / ringCount[key];
@@ -482,7 +503,7 @@ function buildYear(year) {
   const leap = isLeap(year), n = daysInYear(year);
   fullMoons = {}; meteorByDay = {};
   let s = '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX + '" ry="' + RY +
-    '" fill="none" stroke="rgba(61,220,132,.55)" stroke-width="1.5"/>';
+    '" fill="none" stroke="rgba(112,214,181,.48)" stroke-width="1.5"/>';
 
   const monthStart = new Set();
   for (let m = 0; m < 12; m++) monthStart.add(dayOfYear(new Date(year, m, 1)));
@@ -493,51 +514,43 @@ function buildYear(year) {
       '" r="' + (start ? 2.8 : 1.9) + '" fill="' + GREEN + '" opacity="' + (start ? 0.95 : 0.5) + '"/>';
   }
 
-  // nombres de los meses sobre la órbita; los de la mitad inferior se giran para leerse derechos
-  for (let m = 0; m < 12; m++) {
-    const d0 = dayOfYear(new Date(year, m, 1));
-    const d1 = m === 11 ? n : dayOfYear(new Date(year, m + 1, 1)) - 1;
-    const a = angleForDay((d0 + d1) / 2, n);
-    const p = orbitPoint(a, 1.13, 1.15);
-    const deg = a * 180 / Math.PI;
-    const rot = (Math.sin(a) > 0.02 ? deg - 90 : deg + 90).toFixed(1);
-    s += '<text x="' + p.x.toFixed(1) + '" y="' + p.y.toFixed(1) + '" fill="#c9a7ff" font-size="15"' +
-      ' font-weight="700" text-anchor="middle" dominant-baseline="central" data-month="' + m +
-      '" transform="rotate(' + rot + ' ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')">' + MESES_C[m] + "</text>";
-  }
-
   findFullMoons(year).forEach(fm => {
     fullMoons[fm.doy] = fm.name;
     const p = orbitPoint(angleForDay(fm.doy, n), 1.06, 1.07);
-    s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="8" fill="#ffd76a" opacity=".25"/>' +
-      '<circle class="dot" data-doy="' + fm.doy + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
-      '" r="4.2" fill="#ffd76a" stroke="#fff3c4" stroke-width=".8"/>';
+    const x = p.x.toFixed(1), y = p.y.toFixed(1);
+    s += '<g class="event-fullmoon" aria-label="Luna llena: ' + fm.name + '">' +
+      '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#f2c879" opacity=".14"/>' +
+      '<rect x="' + (p.x - 6.5).toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" width="13" height="16" rx="4.5" fill="#473c37" stroke="#d8b57a" stroke-width=".8"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="4.4" fill="url(#moonEvent)" stroke="#fff4d6" stroke-width=".6"/>' +
+      '<circle cx="' + (p.x - 1.6).toFixed(1) + '" cy="' + (p.y - 1.6).toFixed(1) + '" r=".7" fill="#fff" opacity=".8"/>' +
+      '<circle class="dot" data-doy="' + fm.doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
   });
 
   LLUVIAS.forEach(l => {
     const doy = dayOfYear(new Date(year, l.m, l.d));
     meteorByDay[doy] = l.n;
     const p = orbitPoint(angleForDay(doy, n), 1.06, 1.07);
-    s += '<path class="dot" data-doy="' + doy + '" d="M ' + p.x.toFixed(1) + " " + (p.y - 6).toFixed(1) +
-      " L " + (p.x + 4.5).toFixed(1) + " " + p.y.toFixed(1) +
-      " L " + p.x.toFixed(1) + " " + (p.y + 6).toFixed(1) +
-      " L " + (p.x - 4.5).toFixed(1) + " " + p.y.toFixed(1) +
-      ' Z" fill="#b388ff" stroke="#e3d4ff" stroke-width=".7"/>';
+    const x = p.x.toFixed(1), y = p.y.toFixed(1);
+    s += '<g class="event-meteor" aria-label="Lluvia de meteoros: ' + l.n + '">' +
+      '<rect x="' + (p.x - 6.5).toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" width="13" height="16" rx="4.5" fill="#302c43" stroke="#aaa0cc" stroke-width=".8"/>' +
+      '<path d="M ' + (p.x - 3).toFixed(1) + ' ' + (p.y + 3).toFixed(1) + ' L ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 3).toFixed(1) + '" stroke="url(#meteorEvent)" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 3).toFixed(1) + ' l -1 2 l 3 -1 Z" fill="#f2eaff"/>' +
+      '<circle class="dot" data-doy="' + doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
   });
 
   // cometa bisiesto: solo en años bisiestos, junto al 29 de febrero
   if (leap) {
     const a = angleForDay(60, n);
     const p = orbitPoint(a, 1.09, 1.1);
-    const tx = -Math.sin(a), ty = Math.cos(a);
     const hx = p.x.toFixed(1), hy = p.y.toFixed(1);
-    const tail = (p.x - tx * 34).toFixed(1) + "," + (p.y - ty * 34).toFixed(1);
     s += '<g class="cometa" data-cometa="1">' +
-      '<circle cx="' + hx + '" cy="' + hy + '" r="18" fill="transparent"/>' +
-      '<polygon points="' + hx + "," + hy + " " + tail + '" stroke="url(#cometTail)" stroke-width="7" stroke-linecap="round"/>' +
-      '<circle cx="' + hx + '" cy="' + hy + '" r="9" fill="#7fe7ff" opacity=".25"/>' +
-      '<circle cx="' + hx + '" cy="' + hy + '" r="5" fill="#bff3ff" stroke="#ffffff" stroke-width=".8"/>' +
-      '<text x="' + (p.x + 6).toFixed(1) + '" y="' + (p.y - 14).toFixed(1) + '" fill="#7fe7ff" font-size="11" font-weight="700">29 Feb</text>' +
+      '<circle cx="' + hx + '" cy="' + hy + '" r="16" fill="transparent"/>' +
+      '<path d="M ' + (p.x + 1).toFixed(1) + ' ' + (p.y - 1).toFixed(1) + ' Q ' + (p.x + 12).toFixed(1) + ' ' + (p.y + 1).toFixed(1) + ' ' + (p.x + 23).toFixed(1) + ' ' + (p.y + 12).toFixed(1) + '" fill="none" stroke="url(#cometTail)" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 1).toFixed(1) + ' Q ' + (p.x + 12).toFixed(1) + ' ' + (p.y + 2).toFixed(1) + ' ' + (p.x + 20).toFixed(1) + ' ' + (p.y + 10).toFixed(1) + '" fill="none" stroke="#c9f3f8" stroke-width="1" stroke-linecap="round" opacity=".85"/>' +
+      '<circle cx="' + hx + '" cy="' + hy + '" r="8" fill="#92c9d6" opacity=".2"/>' +
+      '<circle cx="' + hx + '" cy="' + hy + '" r="4.5" fill="url(#planetGrad)" stroke="#e2fbff" stroke-width="1"/>' +
+      '<ellipse cx="' + (p.x - 1.4).toFixed(1) + '" cy="' + (p.y - 1.6).toFixed(1) + '" rx="1.4" ry=".8" fill="#fff" opacity=".9"/>' +
+      '<text x="' + (p.x + 6).toFixed(1) + '" y="' + (p.y - 14).toFixed(1) + '" fill="#92c9d6" font-size="11" font-weight="700">29 Feb</text>' +
       "</g>";
   }
 
@@ -576,7 +589,7 @@ function render() {
   highlight(ringLabels.month, sel.getMonth());
   highlight(ringLabels.week, weekIdx);
   document.querySelectorAll("#yearLayer [data-month]").forEach(t => {
-    t.setAttribute("fill", +t.dataset.month === sel.getMonth() ? GREEN : "#c9a7ff");
+    t.setAttribute("fill", +t.dataset.month === sel.getMonth() ? GREEN : "#b8aed8");
   });
 
   $("slDay").textContent = sel.getDate();
