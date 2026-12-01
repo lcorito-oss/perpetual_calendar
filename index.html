@@ -538,7 +538,7 @@ function buildYear(year) {
     const p = orbitPoint(angleForDay(fm.doy, n), 1.06, 1.07);
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     s += '<g class="event-fullmoon" aria-label="Luna llena: ' + fm.name + '">' +
-      '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#ffffff" opacity=".18" filter="url(#celestialGlow)"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#ffffff" opacity=".18" filter="url(#celestialGlow)"/>' +
       '<g clip-path="url(#moonTinyClip)" transform="translate(' + x + ' ' + y + ')">' +
       '<image href="moon-surface.png" x="-5" y="-5" width="10" height="10" preserveAspectRatio="xMidYMid slice"/></g>' +
       '<circle cx="' + x + '" cy="' + y + '" r="5" fill="none" stroke="#d8d8d2" stroke-width=".6"/>' +
