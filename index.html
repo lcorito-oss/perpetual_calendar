@@ -131,7 +131,7 @@
         <stop offset="100%" stop-color="#287e73"/>
       </radialGradient>
       <radialGradient id="sunCore" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#fff6d9"/><stop offset="45%" stop-color="#f2c879"/><stop offset="100%" stop-color="#b97852"/></radialGradient>
-      <radialGradient id="moonEvent" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#fffdf2"/><stop offset="50%" stop-color="#f5dfae"/><stop offset="100%" stop-color="#b88754"/></radialGradient>
+      <radialGradient id="moonEvent" cx="35%" cy="30%" r="78%"><stop offset="0%" stop-color="#fff6c9"/><stop offset="45%" stop-color="#ffd76a"/><stop offset="100%" stop-color="#e8963c"/></radialGradient>
       <linearGradient id="meteorEvent" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#8f83b9" stop-opacity="0"/><stop offset=".75" stop-color="#c9bee9"/><stop offset="1" stop-color="#f2eaff"/></linearGradient>
       <linearGradient id="cometTail" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#92c9d6" stop-opacity="0"/><stop offset=".7" stop-color="#92c9d6" stop-opacity=".55"/><stop offset="1" stop-color="#e2fbff"/></linearGradient>
       <filter id="celestialGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -538,8 +538,8 @@ function buildYear(year) {
     const p = orbitPoint(angleForDay(fm.doy, n), 1.06, 1.07);
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     s += '<g class="event-fullmoon" aria-label="Luna llena: ' + fm.name + '">' +
-      '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#f2c879" opacity=".14"/>' +
-      '<circle cx="' + x + '" cy="' + y + '" r="4.4" fill="url(#moonEvent)" stroke="#fff4d6" stroke-width=".6"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#f2c879" opacity=".3" filter="url(#celestialGlow)"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="5" fill="url(#moonEvent)" stroke="#ffe9a8" stroke-width=".6"/>' +
       '<circle cx="' + (p.x - 1.6).toFixed(1) + '" cy="' + (p.y - 1.6).toFixed(1) + '" r=".7" fill="#fff" opacity=".8"/>' +
       '<circle class="dot" data-doy="' + fm.doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
   });
