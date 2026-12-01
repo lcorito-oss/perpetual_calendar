@@ -1,1 +1,40 @@
-{"background_color":"#050510","description":"Calendario perpetuo orbital: el año es una órbita y hoy es un planeta. Anillos engranados, fases de la Luna, cometa bisiesto, lunas llenas con nombre y lluvias de meteoros. Todo calculado en local, sin conexión.","display":"standalone","icons":[{"sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/icon-maskable-512.png","type":"image/png"},{"sizes":"180x180","src":"icons/apple-touch-icon.png","type":"image/png"}],"lang":"es","name":"Órbita","orientation":"portrait","scope":".","short_name":"Órbita","start_url":".","theme_color":"#050510"}
+{
+  "background_color": "#050510",
+  "description": "Calendario perpetuo orbital: el año es una órbita y hoy es un planeta. Tres anillos para día, mes y semana, fases de la Luna, cometa bisiesto, lunas llenas con nombre y lluvias de meteoros. Todo calculado en local, sin conexión.",
+  "display": "standalone",
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    },
+    {
+      "sizes": "180x180",
+      "src": "icons/apple-touch-icon.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "es",
+  "name": "Órbita",
+  "orientation": "any",
+  "scope": ".",
+  "short_name": "Órbita",
+  "start_url": ".",
+  "theme_color": "#050510",
+  "id": "./",
+  "categories": [
+    "utilities",
+    "productivity"
+  ]
+}
