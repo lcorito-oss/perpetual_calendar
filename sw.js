@@ -1,9 +1,10 @@
 /* Órbita — service worker: cachea TODOS los archivos para uso 100% offline. */
-const CACHE = "orbita-v1";
+const CACHE = "orbita-v2";
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./moon-surface.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
