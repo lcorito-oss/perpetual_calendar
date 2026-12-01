@@ -66,7 +66,7 @@
   .card-events { display:grid; gap:7px; margin-top:10px; font-size:13px; line-height:1.35; }
   .card-events:empty { display:none; }
   .card-events div { display:flex; align-items:center; gap:8px; width:fit-content; max-width:100%; padding:6px 9px; border:1px solid rgba(242,200,121,.3); border-radius:8px; background:rgba(242,200,121,.08); }
-  .ev-luna { color: #f4d89d; }
+  .ev-luna { color: #e8e8e4; }
   .ev-lluvia { color: #d1c8ee; border-color:rgba(184,174,216,.3)!important; background:rgba(184,174,216,.08)!important; }
   .ev-cometa { color: var(--cyan); border-color:rgba(146,201,214,.28)!important; background:rgba(146,201,214,.08)!important; }
   .card-next { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); font-size: 14px; color: var(--muted); line-height: 1.45; }
@@ -74,7 +74,7 @@
 
   .events-legend { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:0 0 7px; color:var(--muted); font-size:10px; }
   .events-legend span { display:inline-flex; align-items:center; gap:6px; }
-  .legend-fullmoon { width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff4d6 0 18%, #f2c879 45%, #c58c58 100%); box-shadow:0 0 8px rgba(242,200,121,.55); }
+  .legend-fullmoon { width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff 0 18%, #dcdcd8 45%, #9a9a94 100%); box-shadow:0 0 8px rgba(255,255,255,.4); }
   .legend-meteor { color:#b8aed8; font-size:15px; font-style:normal; line-height:1; }
   .legend-comet { color:#92c9d6; font-size:14px; font-style:normal; line-height:1; }
   .steppers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
@@ -131,7 +131,7 @@
         <stop offset="100%" stop-color="#287e73"/>
       </radialGradient>
       <radialGradient id="sunCore" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#fff6d9"/><stop offset="45%" stop-color="#f2c879"/><stop offset="100%" stop-color="#b97852"/></radialGradient>
-      <radialGradient id="moonEvent" cx="35%" cy="30%" r="78%"><stop offset="0%" stop-color="#fff6c9"/><stop offset="45%" stop-color="#ffd76a"/><stop offset="100%" stop-color="#e8963c"/></radialGradient>
+      <radialGradient id="moonEvent" cx="35%" cy="30%" r="78%"><stop offset="0%" stop-color="#fdfdfc"/><stop offset="55%" stop-color="#e2e2de"/><stop offset="100%" stop-color="#a9a9a2"/></radialGradient>
       <linearGradient id="meteorEvent" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#8f83b9" stop-opacity="0"/><stop offset=".75" stop-color="#c9bee9"/><stop offset="1" stop-color="#f2eaff"/></linearGradient>
       <linearGradient id="cometTail" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#92c9d6" stop-opacity="0"/><stop offset=".7" stop-color="#92c9d6" stop-opacity=".55"/><stop offset="1" stop-color="#e2fbff"/></linearGradient>
       <filter id="celestialGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -538,9 +538,10 @@ function buildYear(year) {
     const p = orbitPoint(angleForDay(fm.doy, n), 1.06, 1.07);
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     s += '<g class="event-fullmoon" aria-label="Luna llena: ' + fm.name + '">' +
-      '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#f2c879" opacity=".3" filter="url(#celestialGlow)"/>' +
-      '<circle cx="' + x + '" cy="' + y + '" r="5" fill="url(#moonEvent)" stroke="#ffe9a8" stroke-width=".6"/>' +
-      '<circle cx="' + (p.x - 1.6).toFixed(1) + '" cy="' + (p.y - 1.6).toFixed(1) + '" r=".7" fill="#fff" opacity=".8"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#ffffff" opacity=".18" filter="url(#celestialGlow)"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="5" fill="url(#moonEvent)" stroke="#d8d8d2" stroke-width=".6"/>' +
+      '<circle cx="' + (p.x - 1.5).toFixed(1) + '" cy="' + (p.y - 1).toFixed(1) + '" r=".9" fill="#8f8f88" opacity=".8"/>' +
+      '<circle cx="' + (p.x + 1.4).toFixed(1) + '" cy="' + (p.y + 1.2).toFixed(1) + '" r=".65" fill="#8f8f88" opacity=".7"/>' +
       '<circle class="dot" data-doy="' + fm.doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
   });
 
