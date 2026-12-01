@@ -44,6 +44,10 @@
   .planet { transition: none; }
   .ready .planet { transition: transform .3s ease-out; }
   .dot, .cometa { cursor: pointer; }
+  #slider { opacity:0; transition:opacity .2s ease; }
+  .app.controls-open #slider { opacity:1; }
+  .detail-panel { max-height:0; opacity:0; visibility:hidden; overflow:hidden; pointer-events:none; transition:max-height .35s ease, opacity .25s ease, visibility .25s; }
+  .app.controls-open .detail-panel { max-height:1200px; opacity:1; visibility:visible; pointer-events:auto; }
 
   .card {
     margin-top: 10px; padding: 14px 16px; border-radius: 16px;
@@ -187,6 +191,7 @@
     <text id="hoyLabel" x="0" y="0" fill="#70d6b5" font-size="12" font-weight="700" text-anchor="middle" style="display:none">Hoy</text>
   </svg>
 
+  <div class="detail-panel" id="detailPanel">
   <div class="events-legend" aria-label="Leyenda de eventos astronómicos"><span><i class="legend-fullmoon"></i>Luna llena</span><span><i class="legend-meteor">✦</i>Lluvia de meteoros</span><span><i class="legend-comet">☄</i>Cometa bisiesto</span></div>
 
   <section class="card" aria-live="polite">
@@ -222,6 +227,7 @@
 
   <p class="hint">Arrastra el planeta o cualquier anillo, o toca un día, un mes o un punto de la órbita. En teclado: ← → día, ↑ ↓ semana, Re Pág / Av Pág mes, Inicio hoy.</p>
   <footer>Órbita · todo se calcula en tu dispositivo, sin conexión</footer>
+  </div>
 </main>
 <script>
 "use strict";
@@ -762,6 +768,19 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 window.addEventListener("focus", refreshToday);
 
 /* ---- Inicio ---- */
+const app = document.querySelector(".app");
+let controlsTimer = null;
+function revealControls() {
+  app.classList.add("controls-open");
+  clearTimeout(controlsTimer);
+  controlsTimer = setTimeout(() => app.classList.remove("controls-open"), 8000);
+}
+app.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") revealControls(); });
+app.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.pointerType === "touch") revealControls(); });
+app.addEventListener("pointerdown", e => { if (e.pointerType === "touch") revealControls(); });
+app.addEventListener("pointerup", e => { if (e.pointerType === "touch") revealControls(); });
+app.addEventListener("focusin", revealControls);
+app.addEventListener("keydown", revealControls);
 buildRings();
 render();
 requestAnimationFrame(() => requestAnimationFrame(() => $("orbita").classList.add("ready")));
