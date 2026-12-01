@@ -539,7 +539,6 @@ function buildYear(year) {
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     s += '<g class="event-fullmoon" aria-label="Luna llena: ' + fm.name + '">' +
       '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#f2c879" opacity=".14"/>' +
-      '<rect x="' + (p.x - 6.5).toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" width="13" height="16" rx="4.5" fill="#473c37" stroke="#d8b57a" stroke-width=".8"/>' +
       '<circle cx="' + x + '" cy="' + y + '" r="4.4" fill="url(#moonEvent)" stroke="#fff4d6" stroke-width=".6"/>' +
       '<circle cx="' + (p.x - 1.6).toFixed(1) + '" cy="' + (p.y - 1.6).toFixed(1) + '" r=".7" fill="#fff" opacity=".8"/>' +
       '<circle class="dot" data-doy="' + fm.doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
@@ -551,7 +550,6 @@ function buildYear(year) {
     const p = orbitPoint(angleForDay(doy, n), 1.06, 1.07);
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     s += '<g class="event-meteor" aria-label="Lluvia de meteoros: ' + l.n + '">' +
-      '<rect x="' + (p.x - 6.5).toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" width="13" height="16" rx="4.5" fill="#302c43" stroke="#aaa0cc" stroke-width=".8"/>' +
       '<path d="M ' + (p.x - 3).toFixed(1) + ' ' + (p.y + 3).toFixed(1) + ' L ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 3).toFixed(1) + '" stroke="url(#meteorEvent)" stroke-width="1.8" stroke-linecap="round"/>' +
       '<path d="M ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 3).toFixed(1) + ' l -1 2 l 3 -1 Z" fill="#f2eaff"/>' +
       '<circle class="dot" data-doy="' + doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
