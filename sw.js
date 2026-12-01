@@ -2,7 +2,7 @@
    Estrategia "stale-while-revalidate": responde al instante desde la caché y, con
    conexión, actualiza los archivos en segundo plano. La versión nueva se ve en la
    siguiente apertura, sin tener que borrar nada. */
-const CACHE = "orbita-v4";
+const CACHE = "orbita-v5";
 const FILES = [
   "./",
   "./index.html",
