@@ -229,8 +229,8 @@ function moonShadowPath(f) {
   const waxing = f < 0.5;
   const rx = Math.abs(R * c).toFixed(2);
   const limbSweep = waxing ? 0 : 1;                 // arriba -> abajo por el lado oscuro
-  const termSweep = waxing ? (c > 0 ? 1 : 0)        // abajo -> arriba por el terminador
-                           : (c < 0 ? 1 : 0);
+  const termSweep = waxing ? (c > 0 ? 0 : 1)        // abajo -> arriba por el terminador
+                           : (c < 0 ? 0 : 1);
   return "M " + CX + " " + (CY - R) +
     " A " + R + " " + R + " 0 0 " + limbSweep + " " + CX + " " + (CY + R) +
     " A " + rx + " " + R + " 0 0 " + termSweep + " " + CX + " " + (CY - R) + " Z";
