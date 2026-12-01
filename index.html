@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Órbita — Calendario perpetuo orbital</title>
+<meta name="description" content="Calendario perpetuo orbital: el año es una órbita, hoy es un planeta. Anillos engranados, fases de la Luna, cometa bisiesto, lunas con nombre y lluvias de meteoros. Todo en local, sin conexión.">
+<meta name="theme-color" content="#050510">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Órbita">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: #050510;
+    color: #e8f5ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  /* nebulosas de fondo */
+  .nebula { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .nebula::before {
+    content: ""; position: absolute; width: 70vmin; height: 70vmin; left: -20vmin; top: -10vmin;
+    background: radial-gradient(circle, rgba(179,136,255,.20) 0%, rgba(179,136,255,0) 65%);
+    filter: blur(10px);
+  }
+  .nebula::after {
+    content: ""; position: absolute; width: 80vmin; height: 80vmin; right: -25vmin; bottom: -15vmin;
+    background: radial-gradient(circle, rgba(61,220,132,.14) 0%, rgba(61,220,132,0) 65%);
+    filter: blur(10px);
+  }
+  .app { position: relative; z-index: 1; width: 100%; max-width: 480px; padding: 18px 14px 28px; }
+  header { text-align: center; }
+  h1 {
+    font-size: 58px; line-height: 1; font-weight: 800; letter-spacing: 1px;
+    color: #3ddc84; text-shadow: 0 0 18px rgba(61,220,132,.75), 0 0 46px rgba(61,220,132,.35);
+  }
+  .sub { color: #b388ff; font-size: 17px; margin-top: 4px; letter-spacing: .5px; }
+  .year-badge {
+    display: inline-block; margin-top: 10px; padding: 3px 14px;
+    border: 1px solid rgba(61,220,132,.7); border-radius: 999px;
+    color: #3ddc84; font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(61,220,132,.08);
+  }
+  .stage { margin-top: 6px; }
+  svg#orbita {
+    display: block; width: 100%; height: auto;
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+  }
+  svg#orbita.dragging { cursor: grabbing; }
+  svg#orbita text { user-select: none; pointer-events: none; }
+  .ring { transition: transform .55s cubic-bezier(.3,1.25,.4,1); transform-box: fill-box; transform-origin: center; }
+  .planet { transition: transform .3s ease-out; will-change: transform; }
+  .dot { cursor: pointer; }
+  .cometa { cursor: pointer; }
+  .controls { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
+  .controls button {
+    flex: 1; max-width: 150px; padding: 13px 10px; font-size: 18px; font-weight: 700;
+    border-radius: 14px; border: 1px solid rgba(61,220,132,.8); color: #3ddc84;
+    background: rgba(61,220,132,.10); cursor: pointer;
+  }
+  .controls button:active { background: rgba(61,220,132,.25); }
+  .controls button.hoy {
+    border-color: rgba(179,136,255,.8); color: #c9a7ff; background: rgba(179,136,255,.10);
+  }
+  .controls button.hoy:active { background: rgba(179,136,255,.25); }
+  .hint { text-align: center; color: #8a8fa8; font-size: 13px; margin-top: 12px; line-height: 1.45; }
+  .card {
+    margin-top: 16px; padding: 16px 18px; border-radius: 18px;
+    border: 1px solid rgba(179,136,255,.55);
+    background: rgba(255,255,255,.03);
+    box-shadow: 0 0 0 1px rgba(61,220,132,.12), 0 0 26px rgba(179,136,255,.18);
+  }
+  .card-date { font-size: 21px; font-weight: 800; line-height: 1.25; }
+  .card-date .hoy-tag {
+    display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 9px;
+    font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #050510;
+    background: #3ddc84; border-radius: 999px;
+  }
+  .card-moon { margin-top: 8px; font-size: 16px; color: #c9d1d9; }
+  .card-moon b { color: #ffd76a; font-weight: 700; }
+  .card-events { margin-top: 8px; font-size: 15px; line-height: 1.5; color: #ffd76a; }
+  .card-events div { margin-top: 2px; }
+  .card-events .lluvia { color: #c9a7ff; }
+  .card-events .cometa-info { color: #7fe7ff; }
+  footer { text-align: center; color: #565b70; font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="nebula"></div>
+<div class="app">
+  <header>
+    <h1>Órbita</h1>
+    <p class="sub">Calendario perpetuo orbital</p>
+    <div class="year-badge" id="yearBadge">2026</div>
+  </header>
+
+  <div class="stage">
+    <svg id="orbita" viewBox="0 0 440 440" role="img" aria-label="Calendario orbital del año">
+      <defs>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd76a" stop-opacity=".55"/>
+          <stop offset="55%" stop-color="#ffb347" stop-opacity=".18"/>
+          <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sunDisc" cx="42%" cy="38%" r="75%">
+          <stop offset="0%" stop-color="#fff3c4"/>
+          <stop offset="55%" stop-color="#ffd76a"/>
+          <stop offset="100%" stop-color="#f5a623"/>
+        </radialGradient>
+        <radialGradient id="moonLit" cx="42%" cy="38%" r="78%">
+          <stop offset="0%" stop-color="#f2f2f5"/>
+          <stop offset="60%" stop-color="#cfcfd8"/>
+          <stop offset="100%" stop-color="#a9a9b6"/>
+        </radialGradient>
+        <radialGradient id="planetGrad" cx="38%" cy="32%" r="80%">
+          <stop offset="0%" stop-color="#d8ffe9"/>
+          <stop offset="45%" stop-color="#3ddc84"/>
+          <stop offset="100%" stop-color="#1d9e56"/>
+        </radialGradient>
+        <linearGradient id="cometTail" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7fe7ff" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#7fe7ff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="moonClip"><circle cx="220" cy="220" r="38"/></clipPath>
+      </defs>
+      <g id="stars"></g>
+      <g id="yearLayer"></g>
+      <g id="ringDay" class="ring"></g>
+      <g id="ringMonth" class="ring"></g>
+      <g id="ringWeek" class="ring"></g>
+      <g id="markerTop"><path d="M220 56 L214 66 L226 66 Z" fill="#3ddc84"/></g>
+      <g id="sun">
+        <circle cx="220" cy="220" r="74" fill="url(#sunGlow)"/>
+        <circle cx="220" cy="220" r="58" fill="url(#sunDisc)" stroke="#ffd76a" stroke-width="1.5"/>
+      </g>
+      <g id="moon">
+        <g clip-path="url(#moonClip)">
+          <circle cx="220" cy="220" r="38" fill="url(#moonLit)"/>
+          <circle cx="206" cy="208" r="6" fill="#9a9aa5" opacity=".45"/>
+          <circle cx="232" cy="230" r="8" fill="#9a9aa5" opacity=".4"/>
+          <circle cx="228" cy="206" r="4" fill="#9a9aa5" opacity=".45"/>
+          <circle cx="212" cy="234" r="3.4" fill="#9a9aa5" opacity=".4"/>
+          <path id="moonShadow" d="" fill="#0b0b18" opacity=".94"/>
+        </g>
+        <circle cx="220" cy="220" r="38" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+      </g>
+      <g id="planet" class="planet">
+        <circle cx="0" cy="0" r="14" fill="#3ddc84" opacity=".22"/>
+        <circle cx="0" cy="0" r="8.5" fill="url(#planetGrad)" stroke="#d8ffe9" stroke-width="1"/>
+        <circle cx="-2.5" cy="-3" r="2.4" fill="#eafff3" opacity=".9"/>
+      </g>
+      <text id="hoyLabel" x="0" y="0" fill="#3ddc84" font-size="12" font-weight="700" text-anchor="middle" style="display:none">Hoy</text>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button id="btnPrev" aria-label="Día anterior">‹ Anterior</button>
+    <button id="btnToday" class="hoy">Hoy</button>
+    <button id="btnNext" aria-label="Día siguiente">Siguiente ›</button>
+  </div>
+  <p class="hint">Arrastra el planeta por la órbita para viajar en el tiempo.<br>Al pasar el 31 de diciembre sigue el 1 de enero del año siguiente, sin fin.</p>
+
+  <div class="card">
+    <div class="card-date" id="cardDate">—</div>
+    <div class="card-moon" id="cardMoon">—</div>
+    <div class="card-events" id="cardEvents"></div>
+  </div>
+
+  <footer>Órbita · todo se calcula en tu dispositivo, sin conexión</footer>
+</div>
+<script>
+"use strict";
+/* ============ Órbita — todo calculado en local, sin red ============ */
+const $ = id => document.getElementById(id);
+const CX = 220, CY = 220, RX = 185, RY = 170;   // centro y radios de la órbita
+const NS = "http://www.w3.org/2000/svg";
+
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const MESES_C = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+const DIAS_C = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];   // índice = getDay()
+const LUNAS = ["Luna del Lobo","Luna de Nieve","Luna del Gusano","Luna Rosa","Luna de las Flores",
+  "Luna de Fresa","Luna del Ciervo","Luna del Esturión","Luna de la Cosecha","Luna del Cazador",
+  "Luna del Castor","Luna Fría"];
+const LLUVIAS = [
+  { m: 0,  d: 3,  n: "Cuadrántidas" },
+  { m: 3,  d: 22, n: "Líridas" },
+  { m: 7,  d: 12, n: "Perseidas" },
+  { m: 9,  d: 21, n: "Oriónidas" },
+  { m: 10, d: 17, n: "Leónidas" },
+  { m: 11, d: 14, n: "Gemínidas" }
+];
+
+/* ---- Luna: luna nueva de referencia 6 ene 2000 18:14 UTC, mes sinódico 29.530588853 días ---- */
+const SYNODIC = 29.530588853;
+const REF_NEW = Date.UTC(2000, 0, 6, 18, 14);
+function moonAge(date) {
+  const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0).getTime();
+  let age = ((noon - REF_NEW) / 86400000) % SYNODIC;
+  if (age < 0) age += SYNODIC;
+  return age;
+}
+function moonPhase(age) {
+  const f = age / SYNODIC;
+  const illum = Math.round((1 - Math.cos(2 * Math.PI * f)) / 2 * 100);
+  let name;
+  if (age < 1.84566 || age >= 27.68493) name = "Nueva";
+  else if (age < 5.53699)  name = "Creciente";
+  else if (age < 9.22831)  name = "Cuarto creciente";
+  else if (age < 12.91963) name = "Gibosa creciente";
+  else if (age < 16.61096) name = "Llena";
+  else if (age < 20.30228) name = "Gibosa menguante";
+  else if (age < 23.99361) name = "Cuarto menguante";
+  else name = "Menguante";
+  return { name, illum, f };
+}
+/* Sombra de la Luna: la zona oscura queda entre el limbo y el terminador (elipse). */
+function moonShadowPath(f) {
+  const R = 38, th = 2 * Math.PI * f, c = Math.cos(th);
+  const waxing = f < 0.5;
+  const rx = Math.abs(R * c).toFixed(2);
+  const limbSweep = waxing ? 0 : 1;                 // arriba -> abajo por el lado oscuro
+  const termSweep = waxing ? (c > 0 ? 1 : 0)        // abajo -> arriba por el terminador
+                           : (c < 0 ? 1 : 0);
+  return "M " + CX + " " + (CY - R) +
+    " A " + R + " " + R + " 0 0 " + limbSweep + " " + CX + " " + (CY + R) +
+    " A " + rx + " " + R + " 0 0 " + termSweep + " " + CX + " " + (CY - R) + " Z";
+}
+
+/* ---- Luna precisa (fechas de luna llena): elongación Sol-Luna con longitudes
+   eclípticas de baja precisión (Meeus, cap. 25 y 47). Error ~10 min, así la fecha
+   local de la luna llena es la correcta (la Luna Fría cae el 23 dic 2026, no el 24). ---- */
+function sunMoonElongation(date) {
+  const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+  const d = noon.getTime() / 86400000 - 10957.5; // días desde J2000.0 (1 ene 2000 12:00)
+  const rad = Math.PI / 180;
+  const norm = x => ((x % 360) + 360) % 360;
+  const Ms = norm(357.529 + 0.98560028 * d);                        // anomalía media del Sol
+  const lamSun = norm(280.459 + 0.98564736 * d + 1.915 * Math.sin(Ms * rad) + 0.020 * Math.sin(2 * Ms * rad));
+  const L0 = norm(218.316 + 13.176396 * d);                         // longitud media de la Luna
+  const M = norm(134.963 + 13.064993 * d);                          // anomalía media de la Luna
+  const F = norm(93.272 + 13.229350 * d);                           // argumento de latitud
+  const D = norm(297.850 + 12.190749 * d);                          // elongación media
+  const lamMoon = norm(L0
+    + 6.289 * Math.sin(M * rad)
+    + 1.274 * Math.sin((2 * D - M) * rad)
+    + 0.658 * Math.sin(2 * D * rad)
+    + 0.214 * Math.sin(2 * M * rad)
+    - 0.186 * Math.sin(Ms * rad)
+    - 0.114 * Math.sin(2 * F * rad)
+    + 0.059 * Math.sin((2 * D - 2 * M) * rad)
+    + 0.057 * Math.sin((2 * D - Ms - M) * rad)
+    + 0.053 * Math.sin((2 * D + M) * rad)
+    + 0.046 * Math.sin((2 * D - Ms) * rad)
+    + 0.041 * Math.sin((Ms - M) * rad)
+    - 0.035 * Math.sin(D * rad)
+    - 0.031 * Math.sin((Ms + M) * rad)
+    - 0.015 * Math.sin((2 * F - 2 * D) * rad)
+    + 0.011 * Math.sin((2 * D - M - Ms) * rad));
+  return norm(lamMoon - lamSun);
+}
+/* Lunas llenas del año: [{doy, name}]. El nombre es el tradicional del mes de la fecha local del cruce. */
+function findFullMoons(year) {
+  const out = [];
+  let prevE = null, prevNoon = null;
+  const start = new Date(year, 0, 0, 12, 0, 0); // 31 dic del año anterior, mediodía
+  for (let i = 0; i < 368; i++) {
+    const date = new Date(start);
+    date.setDate(date.getDate() + i);
+    const e = sunMoonElongation(date);
+    const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+    if (prevE !== null && prevE < 180 && e >= 180) {
+      const frac = (180 - prevE) / (e - prevE);
+      const cross = new Date(prevNoon.getTime() + frac * 86400000);
+      const cd = new Date(cross.getFullYear(), cross.getMonth(), cross.getDate());
+      if (cd.getFullYear() === year) out.push({ doy: dayOfYear(cd), name: LUNAS[cd.getMonth()] });
+    }
+    prevE = e; prevNoon = noon;
+  }
+  return out;
+}
+const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const daysInYear = y => isLeap(y) ? 366 : 365;
+function dayOfYear(d) {
+  return Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) -
+    new Date(d.getFullYear(), 0, 1)) / 86400000) + 1;
+}
+function angleForDay(doy, n) { return (-90 + (doy - 1) / n * 360) * Math.PI / 180; }
+function orbitPoint(a, sx, sy) {
+  return { x: CX + RX * sx * Math.cos(a), y: CY + RY * sy * Math.sin(a) };
+}
+function nextFeb29(from) {
+  let y = from.getFullYear();
+  if (from.getMonth() > 1 || (from.getMonth() === 1 && from.getDate() >= 29)) y++;
+  while (!isLeap(y)) y++;
+  return new Date(y, 1, 29);
+}
+const fmtFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtFechaCorta = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
+
+/* ---- Estado ---- */
+const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+let sel = new Date(hoy);
+let currentYear = null;
+let fullMoons = {};    // nº de día del año -> nombre de la luna llena
+let meteorByDay = {};  // nº de día del año -> nombre de la lluvia
+let cometInfo = false; // el usuario tocó el cometa: mostrar próximo 29 de febrero
+
+/* ---- Estrellas fijas (pseudoaleatorio con semilla, estable entre visitas) ---- */
+(function buildStars() {
+  let seed = 1234567;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  let s = "";
+  for (let i = 0; i < 130; i++) {
+    const x = (rnd() * 440).toFixed(1), y = (rnd() * 440).toFixed(1);
+    const r = (0.5 + rnd() * 1.1).toFixed(2);
+    const c = rnd() < 0.7 ? "#ffffff" : (rnd() < 0.5 ? "#3ddc84" : "#b388ff");
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" opacity="' + (0.25 + rnd() * 0.6).toFixed(2) + '"/>';
+  }
+  $("stars").innerHTML = s;
+})();
+
+/* ---- Anillos (se construyen una vez; solo rotan) ---- */
+const ringDayLabels = [], ringMonthLabels = [], ringWeekLabels = [];
+function buildRing(el, items, radius, fontSize, color, bold) {
+  const step = 360 / items.length;
+  let s = '<circle cx="' + CX + '" cy="' + CY + '" r="' + radius + '" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1"/>';
+  const labels = [];
+  items.forEach((t, i) => {
+    const a = (i * step - 90) * Math.PI / 180;
+    const x = (CX + radius * Math.cos(a)).toFixed(1);
+    const y = (CY + radius * Math.sin(a)).toFixed(1);
+    const rot = (i * step).toFixed(1);
+    s += '<text x="' + x + '" y="' + y + '" fill="' + color + '" font-size="' + fontSize + '"' +
+      ' font-weight="' + (bold ? 700 : 400) + '" text-anchor="middle" dominant-baseline="central"' +
+      ' data-base="' + color + '" data-basew="' + (bold ? 700 : 400) + '"' +
+      ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')">' + t + "</text>";
+    labels.push(null);
+  });
+  el.innerHTML = s;
+  // guardar referencias a los textos para resaltar el valor activo
+  labels.length = 0;
+  el.querySelectorAll("text").forEach(t => labels.push(t));
+  return labels;
+}
+function buildRings() {
+  const dayItems = Array.from({ length: 31 }, (_, i) => String(i + 1));
+  ringDayLabels.push(...buildRing($("ringDay"), dayItems, 148, 10, "#8fa89a", false));
+  ringMonthLabels.push(...buildRing($("ringMonth"), MESES_C, 120, 11, "#9d8fb8", true));
+  ringWeekLabels.push(...buildRing($("ringWeek"), ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"], 92, 11, "#9d8fb8", true));
+}
+function setRingRotation(el, deg) {
+  el.style.transform = "rotate(" + deg + "deg)";
+  el.setAttribute("transform", "rotate(" + deg.toFixed(2) + " " + CX + " " + CY + ")");
+}
+function highlight(labels, activeIdx, activeColor) {
+  labels.forEach((t, i) => {
+    const on = i === activeIdx;
+    t.setAttribute("fill", on ? activeColor : t.dataset.base);
+    t.setAttribute("font-weight", on ? "800" : t.dataset.basew);
+  });
+}
+
+/* ---- Capa del año: órbita, puntos de cada día, meses, lunas llenas, lluvias, cometa ---- */
+function buildYear(year) {
+  currentYear = year;
+  const leap = isLeap(year), n = daysInYear(year);
+  fullMoons = {}; meteorByDay = {};
+  let s = "";
+
+  // órbita
+  s += '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX + '" ry="' + RY +
+    '" fill="none" stroke="rgba(61,220,132,.55)" stroke-width="1.5"/>';
+
+  // puntos: uno por día; el primero de cada mes, más grande
+  const monthStart = new Set();
+  for (let m = 0; m < 12; m++) monthStart.add(dayOfYear(new Date(year, m, 1)));
+  for (let doy = 1; doy <= n; doy++) {
+    const p = orbitPoint(angleForDay(doy, n), 1, 1);
+    const start = monthStart.has(doy);
+    s += '<circle class="dot" data-doy="' + doy + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
+      '" r="' + (start ? 2.8 : 1.9) + '" fill="#3ddc84" opacity="' + (start ? 0.95 : 0.5) + '"/>';
+  }
+
+  // nombres de los meses sobre la órbita (en el punto medio de cada mes)
+  for (let m = 0; m < 12; m++) {
+    const d0 = dayOfYear(new Date(year, m, 1));
+    const d1 = m === 11 ? n : dayOfYear(new Date(year, m + 1, 1)) - 1;
+    const mid = (d0 + d1) / 2;
+    const a = angleForDay(mid, n);
+    const p = orbitPoint(a, 1.13, 1.15);
+    const deg = (a * 180 / Math.PI + 90).toFixed(1);
+    s += '<text x="' + p.x.toFixed(1) + '" y="' + p.y.toFixed(1) + '" fill="#c9a7ff" font-size="15"' +
+      ' font-weight="700" text-anchor="middle" dominant-baseline="central" data-month="' + m + '"' +
+      ' transform="rotate(' + deg + ' ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')">' + MESES_C[m] + "</text>";
+  }
+
+  // lunas llenas: días en que la elongación Sol-Luna cruza 180° (ver findFullMoons)
+  findFullMoons(year).forEach(fm => {
+    fullMoons[fm.doy] = fm.name;
+    const p = orbitPoint(angleForDay(fm.doy, n), 1.06, 1.07);
+    s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="8" fill="#ffd76a" opacity=".25"/>' +
+      '<circle class="dot" data-doy="' + fm.doy + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
+      '" r="4.2" fill="#ffd76a" stroke="#fff3c4" stroke-width=".8"/>';
+  });
+
+  // lluvias de meteoros (fechas fijas)
+  LLUVIAS.forEach(l => {
+    const doy = dayOfYear(new Date(year, l.m, l.d));
+    meteorByDay[doy] = l.n;
+    const p = orbitPoint(angleForDay(doy, n), 1.06, 1.07);
+    s += '<path class="dot" data-doy="' + doy + '" d="M ' + p.x.toFixed(1) + " " + (p.y - 6).toFixed(1) +
+      " L " + (p.x + 4.5).toFixed(1) + " " + p.y.toFixed(1) +
+      " L " + p.x.toFixed(1) + " " + (p.y + 6).toFixed(1) +
+      " L " + (p.x - 4.5).toFixed(1) + " " + p.y.toFixed(1) +
+      ' Z" fill="#b388ff" stroke="#e3d4ff" stroke-width=".7"/>';
+  });
+
+  // cometa bisiesto: solo en años bisiestos, junto al 29 de febrero
+  if (leap) {
+    const doy = 60; // 29 de febrero
+    const p = orbitPoint(angleForDay(doy, n), 1.09, 1.1);
+    const a = angleForDay(doy, n);
+    const tx = -Math.sin(a), ty = Math.cos(a); // tangente a la órbita (sentido del movimiento)
+    const hx = p.x.toFixed(1), hy = p.y.toFixed(1);
+    const tail = (hx - tx * 34).toFixed(1) + "," + (hy - ty * 34).toFixed(1);
+    const tailW = (hx - tx * 30).toFixed(1) + "," + (hy - ty * 30).toFixed(1);
+    s += '<g class="cometa" data-cometa="1">' +
+      '<polygon points="' + hx + "," + hy + " " + tail + '" stroke="url(#cometTail)" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="' + hx + '" cy="' + hy + '" r="9" fill="#7fe7ff" opacity=".25"/>' +
+      '<circle cx="' + hx + '" cy="' + hy + '" r="5" fill="#bff3ff" stroke="#ffffff" stroke-width=".8"/>' +
+      '<text x="' + (p.x + 14).toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" fill="#7fe7ff" font-size="11" font-weight="700">29 Feb</text>' +
+      "</g>";
+  }
+
+  // marca de hoy (si el año mostrado es el año actual y no es el día seleccionado)
+  if (year === hoy.getFullYear()) {
+    const doy = dayOfYear(hoy);
+    const p = orbitPoint(angleForDay(doy, n), 1, 1);
+    s += '<circle id="todayMark" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
+      '" r="5.5" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".85"/>';
+  }
+
+  $("yearLayer").innerHTML = s;
+}
+
+/* ---- Render: planeta, anillos, Luna, tarjeta ---- */
+function render() {
+  const y = sel.getFullYear();
+  if (y !== currentYear) buildYear(y);
+  const n = daysInYear(y), doy = dayOfYear(sel);
+  const a = angleForDay(doy, n);
+  const p = orbitPoint(a, 1, 1);
+
+  // planeta
+  const planet = $("planet");
+  planet.style.transform = "translate(" + p.x.toFixed(1) + "px, " + p.y.toFixed(1) + "px)";
+  planet.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
+  const isToday = sel.getTime() === hoy.getTime();
+  const hl = $("hoyLabel");
+  hl.style.display = isToday ? "" : "none";
+  if (isToday) {
+    hl.setAttribute("x", (p.x + 16).toFixed(1));
+    hl.setAttribute("y", (p.y - 12).toFixed(1));
+  }
+  const tm = $("todayMark");
+  if (tm) tm.style.display = isToday ? "none" : "";
+
+  // anillos engranados: cada uno gira hasta dejar su valor actual arriba
+  const stepDay = 360 / 31, stepMonth = 30, stepWeek = 360 / 7;
+  setRingRotation($("ringDay"), -(sel.getDate() - 1) * stepDay);
+  setRingRotation($("ringMonth"), -sel.getMonth() * stepMonth);
+  const weekIdx = (sel.getDay() + 6) % 7; // LUN=0 ... DOM=6
+  setRingRotation($("ringWeek"), -weekIdx * stepWeek);
+  highlight(ringDayLabels, sel.getDate() - 1, "#3ddc84");
+  highlight(ringMonthLabels, sel.getMonth(), "#3ddc84");
+  highlight(ringWeekLabels, weekIdx, "#3ddc84");
+  // mes actual en la órbita, en verde
+  document.querySelectorAll("#yearLayer [data-month]").forEach(t => {
+    t.setAttribute("fill", +t.dataset.month === sel.getMonth() ? "#3ddc84" : "#c9a7ff");
+  });
+
+  // Luna del día seleccionado
+  const age = moonAge(sel), ph = moonPhase(age);
+  $("moonShadow").setAttribute("d", moonShadowPath(ph.f));
+
+  // tarjeta
+  const fechaTxt = fmtFecha.format(sel);
+  $("cardDate").innerHTML = fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1) +
+    (isToday ? '<span class="hoy-tag">HOY</span>' : "");
+  $("cardMoon").innerHTML = "Fase lunar: <b>" + ph.name + "</b> · " + ph.illum + "% iluminada";
+  let ev = "";
+  if (fullMoons[doy]) ev += "<div>● Luna llena: " + fullMoons[doy] + "</div>";
+  if (meteorByDay[doy]) ev += '<div class="lluvia">✦ Lluvia de meteoros: ' + meteorByDay[doy] + "</div>";
+  if (sel.getMonth() === 1 && sel.getDate() === 29) ev += "<div>¡29 de febrero! Año bisiesto.</div>";
+  if (cometInfo) {
+    const nx = nextFeb29(sel);
+    ev += '<div class="cometa-info">☄ El cometa bisiesto vuelve el ' + fmtFechaCorta.format(nx) + ".</div>";
+    if (isLeap(y)) ev += '<div class="cometa-info">Este año es bisiesto: el 29 de febrero está en la órbita.</div>';
+  }
+  $("cardEvents").innerHTML = ev;
+  $("yearBadge").textContent = y;
+}
+
+function moveDay(n) {
+  const d = new Date(sel);
+  d.setDate(d.getDate() + n);
+  sel = d;
+  render();
+}
+
+/* ---- Arrastre del planeta por la órbita ---- */
+(function drag() {
+  const svg = $("orbita");
+  let dragging = false, lastAngle = 0, acc = 0, startX = 0, startY = 0, moved = 0;
+  function toSvg(e) {
+    const r = svg.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) / r.width * 440,
+      y: (e.clientY - r.top) / r.height * 440
+    };
+  }
+  function angleOf(e) {
+    const p = toSvg(e);
+    return Math.atan2(p.y - CY, p.x - CX) * 180 / Math.PI;
+  }
+  svg.addEventListener("pointerdown", e => {
+    dragging = true; moved = 0; acc = 0;
+    lastAngle = angleOf(e); startX = e.clientX; startY = e.clientY;
+    svg.classList.add("dragging");
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    moved = Math.max(moved, Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY));
+    const a = angleOf(e);
+    let d = a - lastAngle;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    lastAngle = a;
+    acc += d;
+    const step = 360 / daysInYear(sel.getFullYear());
+    while (acc >= step) { moveDay(1); acc -= step; }
+    while (acc <= -step) { moveDay(-1); acc += step; }
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    svg.classList.remove("dragging");
+    if (moved < 6) { // toque, no arrastre: saltar al día tocado o al cometa
+      const t = e.target.closest ? e.target.closest("[data-doy]") : null;
+      if (t) {
+        const doy = +t.dataset.doy, y = sel.getFullYear(), n = daysInYear(y);
+        const base = new Date(y, 0, 1);
+        base.setDate(base.getDate() + doy - 1);
+        sel = base; render();
+      } else if (e.target.closest && e.target.closest("[data-cometa]")) {
+        cometInfo = true; render();
+      }
+    }
+  }
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", () => { dragging = false; svg.classList.remove("dragging"); });
+})();
+
+/* ---- Botones y teclado ---- */
+$("btnPrev").addEventListener("click", () => moveDay(-1));
+$("btnNext").addEventListener("click", () => moveDay(1));
+$("btnToday").addEventListener("click", () => { sel = new Date(hoy); cometInfo = false; render(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") moveDay(-1);
+  else if (e.key === "ArrowRight") moveDay(1);
+});
+
+/* ---- Inicio ---- */
+buildRings();
+render();
+
+/* ---- Service worker (PWA instalable, 100% offline tras la primera visita) ---- */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
