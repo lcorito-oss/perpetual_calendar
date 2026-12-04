@@ -1,69 +1,81 @@
-# Órbita — Calendario perpetuo orbital
+# Perpetuo — calendario perpetuo de engranajes
 
-El año no es una cuadrícula: es una **órbita** alrededor de un sol, y **hoy es un planeta**
-que viaja por ella. Al pasar el 31 de diciembre sigue el 1 de enero del año siguiente, y al
-revés, sin fin.
-
-Una sola página (`index.html`), sin dependencias externas ni CDNs: todo se calcula en el
-dispositivo y funciona **100% offline** tras la primera visita.
+Una máquina de madera y latón, al estilo de los mecanismos de Da Vinci: **engranajes que giran y
+engranan entre sí** para mostrar la fecha. Una sola página (`index.html`), sin dependencias externas ni
+CDNs: todo se calcula en el dispositivo y funciona **100 % sin conexión** tras la primera visita.
 
 ## Cómo se lee
 
-- **Órbita**: un punto por día (365 o 366), con los nombres de los meses. El planeta marca el
-  día seleccionado.
-- **Tres anillos concéntricos** dentro de la órbita: **día** (fuera, 1–31), **mes** (en medio) y
-  **semana** (dentro, LUN–DOM). Giran juntos hasta dejar el valor actual en la **ventana verde**
-  de arriba, que se lee de arriba abajo: día, mes y día de la semana. No existe una fecha
-  imposible: el 30 de febrero no se puede poner, y los días que el mes no tiene se atenúan.
-- **Luna del día** en el centro, con su fase y el % iluminado.
-- **Tarjeta**: fecha completa, día del año, semana ISO, fase lunar, eventos del día y el
-  **próximo evento** (luna llena o lluvia de meteoros) con los días que faltan.
-- **Cometa bisiesto**: solo aparece en años bisiestos, junto al 29 de febrero. Tócalo para ver
-  cuándo es el próximo 29 de febrero.
-- **Lunas llenas con nombre** (Lobo, Nieve, Gusano, Rosa, Flores, Fresa, Ciervo, Esturión,
-  Cosecha, Cazador, Castor, Fría) y **lluvias de meteoros** (Cuadrántidas, Líridas, Perseidas,
-  Oriónidas, Leónidas, Gemínidas) marcadas en la órbita.
+- **Aro grande de arriba: el día del mes** (1–31). El número que queda dentro del marco de latón es el día.
+- **Esfera izquierda: el mes. Esfera derecha: el día de la semana.** Cada una se lee en su marco de latón.
+- **Placa de latón: el año.**
+- **Luna** dentro del aro, con la fase del día.
+- **Tarjeta de papel**: fecha completa, día del año, semana ISO, fase lunar, eventos del día y los
+  próximos (luna llena con su nombre, lluvia de meteoros y el próximo 29 de febrero).
+
+No existe una fecha imposible: el 31 de febrero no se puede poner.
 
 ## Cómo se maneja
 
 | Acción | Qué hace |
 | --- | --- |
-| Arrastrar el planeta o la órbita | Viaja por los días |
-| Arrastrar un anillo | Cambia el día, el mes o la semana |
-| Tocar un punto de la órbita | Salta a ese día |
-| Tocar una etiqueta de un anillo | Salta a ese día, mes o día de la semana |
-| Botones Día / Mes / Año (‹ ›) | Avanza o retrocede |
+| Arrastrar el aro o una esfera, girándola | Cambia el día, el mes o la semana (sentido horario = siguiente) |
+| Tocar un número del aro o de una esfera | Ese valor pasa a la ventana de lectura |
+| Tocar la placa (mitad de abajo / de arriba) o arrastrarla | Año siguiente / anterior |
+| Botones Día · Mes · Año (‹ ›) | Avanzar o retroceder |
 | **Hoy** | Vuelve a la fecha actual |
-| **Ir a una fecha** | Elige cualquier fecha entre 1583 y 9999 |
+| **Elegir fecha** | Cualquier fecha entre 1583 y 9999 |
 | Teclado | ← → día · ↑ ↓ semana · Re Pág / Av Pág mes (con Mayús, año) · Inicio hoy |
 
 Si dejas la app abierta y pasa la medianoche, **Hoy** se actualiza solo.
 
+## Cómo funciona el mecanismo
+
+Los tres engranajes grandes (día, mes y semana) giran con la fecha; sus dientes están sobre las
+posiciones de los números, y el engranaje se detiene siempre con el valor actual bajo el marco. Los
+engranajes pequeños de las esquinas engranan con ellos, y su ángulo sale de la fórmula de engrane:
+
+    θ_hijo = −(Tp / Th) · θ_padre + (1 + Tp / Th) · φ + 180° − 180° / Th
+
+(`T`: número de dientes; `φ`: dirección del padre al hijo). Con ella, un diente del padre cae siempre
+en un hueco del hijo, en cualquier fecha y durante todo el giro. Los giros se acumulan por el camino
+más corto, así que al pasar del 31 al 1 el aro avanza un paso en lugar de rebobinar.
+
+## Sobre las imágenes (madera real, no vectores)
+
+El tablero, los engranajes y las piezas de latón son **imágenes WebP/JPG renderizadas** con texturas de
+madera, dientes, ventanas entre radios, bordes biselados y números grabados; la página las hace girar.
+La luz (arriba a la izquierda) y las sombras las pone la página, para que no giren con los engranajes.
+
+Las texturas se generan con los scripts de `herramientas/` (veta, anillos de crecimiento, fibras,
+poros): son **madera renderizada, no fotografías**. Si prefieres fotografías de madera reales, cambia
+`textures/*.jpg` y vuelve a generar los engranajes con
+`python herramientas/generar_engranajes.py` (necesita Python con `numpy`, `scipy` y `Pillow`).
+
 ## Notas sobre el cálculo
 
-- Fase lunar: luna nueva de referencia del 6 de enero de 2000, 18:14 UTC, mes sinódico de
-  29,530588853 días.
-- Fecha de la luna llena: elongación Sol-Luna con longitudes eclípticas de baja precisión
-  (Meeus). Error de unos 10 minutos cerca del presente; fuera de 1900–2100 la tarjeta avisa de
-  que es aproximado.
-- Las lluvias de meteoros usan fechas fijas del pico (pueden variar un día de un año a otro).
+- **Fase lunar**: luna nueva de referencia del 6 de enero de 2000, 18:14 UTC, mes sinódico de
+  29,530588853 días. El dibujo de la sombra se verificó contra el porcentaje iluminado en 10 fases.
+- **Fecha de la luna llena**: elongación Sol-Luna con longitudes eclípticas de baja precisión (Meeus).
+  Error de unos 10 minutos cerca del presente; fuera de 1900–2100 la tarjeta avisa de que es aproximado.
+- Las lluvias de meteoros usan la fecha fija del pico (puede variar un día de un año a otro).
 - Los días se cuentan con aritmética en UTC, así que el horario de verano no corre la fecha un día.
 
-## Cómo instalarla (PWA)
+## Instalar como app (PWA)
 
-Es una PWA completa: `manifest.json` + `sw.js` (caché `orbita-v3`) con todos los archivos.
+`manifest.json` + `sw.js` (caché `perpetuo-v1`, estrategia *stale-while-revalidate*): responde desde
+la caché y actualiza en segundo plano. Si agregas o quitas archivos, súbelos a la lista de `sw.js` y
+cambia el número de `CACHE`.
 
-- **Android (Chrome)**: menú ⋮ → **Instalar app** (o **Añadir a pantalla de inicio**).
+- **Android (Chrome)**: menú ⋮ → **Instalar app**.
 - **iOS (Safari)**: **Compartir** → **Añadir a pantalla de inicio**.
 
-El service worker responde desde la caché y actualiza los archivos en segundo plano: al
-publicar una versión nueva, se ve la siguiente vez que abras la app, sin borrar nada. Si cambias
-la lista de archivos, sube también el número de `CACHE` en `sw.js`.
+## Publicar en GitHub Pages
 
-## Cómo publicarla en GitHub Pages
+1. Sube todos los archivos de esta carpeta a la rama `main` de tu repositorio.
+2. **Settings → Pages → Deploy from a branch**, rama `main`, carpeta `/ (root)`.
+3. Abre `https://<tu-usuario>.github.io/<repositorio>/`.
 
-1. Crea el repositorio (por ejemplo `perpetual_calendar`) y sube todos los archivos de esta
-   carpeta a la rama `main`.
-2. En GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, rama `main`,
-   carpeta `/ (root)`.
-3. Espera un minuto y abre `https://<tu-usuario>.github.io/perpetual_calendar/`.
+## Créditos
+
+Tipografía **Cardo** (SIL Open Font License, en `fonts/OFL.txt`). Fotografía de la Luna: `moon-surface.png`.

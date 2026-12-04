@@ -3,264 +3,210 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Órbita — Calendario perpetuo orbital</title>
-<meta name="description" content="Calendario perpetuo orbital: el año es una órbita y hoy es un planeta. Tres anillos de acero para día, mes y semana, fases de la Luna, lunas llenas con nombre y lluvias de meteoros. Todo en local, sin conexión.">
-<meta name="theme-color" content="#080d18">
+<title>Perpetuo — Calendario perpetuo de engranajes</title>
+<meta name="description" content="Calendario perpetuo mecánico: engranajes de madera y latón que giran y engranan entre sí. Día, mes y semana, fases de la Luna y próximos eventos. Todo en local, sin conexión.">
+<meta name="theme-color" content="#1b110a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Órbita">
+<meta name="apple-mobile-web-app-title" content="Perpetuo">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-  :root { --ink: #edf4f6; --muted: #9aaebb; --green: #70d6b5; --violet: #b8aed8; --gold: #f2c879; --cyan: #92c9d6; --panel: rgba(14,22,34,.9); --line: rgba(159,181,194,.2); }
+  @font-face { font-family: "Cardo"; src: url("fonts/Cardo-Bold.ttf") format("truetype"); font-weight: 700 800; font-display: swap; }
+  :root {
+    --ink: #2b1b0e; --paper-ink: #5b4631; --beige: #d9c7a3; --gold: #ffd76a;
+    --serif: "Cardo", Georgia, "Times New Roman", serif;
+    --tx-pino: url("textures/pino.jpg"); --tx-mesa: url("textures/mesa.jpg"); --tx-laton: url("textures/laton.jpg"); --tx-papel: url("textures/papel.jpg");
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { min-height: 100%; }
   body {
-    background: #080d18; color: var(--ink);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     min-height: 100dvh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
+    color: #f3e8d0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #1b110a var(--tx-mesa) center / 900px auto;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(90% 55% at 50% 12%, rgba(255,205,140,.18), rgba(255,205,140,0) 70%),
+      radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 40%, rgba(8,4,1,.78) 100%);
   }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  #sky { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
-  .nebula { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-  .nebula::before {
-    content: ""; position: absolute; width: 70vmin; height: 70vmin; left: -20vmin; top: -10vmin;
-    background: radial-gradient(circle, rgba(184,174,216,.09) 0%, rgba(184,174,216,0) 65%);
-  }
-  .nebula::after {
-    content: ""; position: absolute; width: 80vmin; height: 80vmin; right: -25vmin; bottom: -15vmin;
-    background: radial-gradient(circle, rgba(112,214,181,.07) 0%, rgba(112,214,181,0) 65%);
-  }
-  .app { position: relative; z-index: 1; width: 100%; max-width: 560px; padding: max(14px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+  .app { position: relative; z-index: 1; width: 100%; max-width: 520px; padding: max(18px, env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom)); }
 
-  svg#orbita { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
-  svg#orbita.dragging { cursor: grabbing; }
-  svg#orbita:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
-  svg#orbita text { user-select: none; pointer-events: none; }
-  .ring { transform-box: view-box; transform-origin: 220px 220px; transition: none; }
-  .ready .ring { transition: transform .5s cubic-bezier(.3,1.2,.4,1); }
-  .ready .ring text { transition: transform .5s cubic-bezier(.3,1.2,.4,1); }
-  .planet { transition: none; }
-  .ready .planet { transition: transform .3s ease-out; }
-  .dot, .cometa { cursor: pointer; }
-  #slider { opacity:0; transition:opacity .2s ease; }
-  .app.controls-open #slider { opacity:1; }
-  .detail-panel { max-height:0; opacity:0; visibility:hidden; overflow:hidden; pointer-events:none; transition:max-height .35s ease, opacity .25s ease, visibility .25s; }
-  .app.controls-open .detail-panel { max-height:1200px; opacity:1; visibility:visible; pointer-events:auto; }
-
-  .card {
-    margin-top: 10px; padding: 14px 16px; border-radius: 16px;
-    border: 1px solid rgba(159,181,194,.2); background: linear-gradient(145deg, rgba(18,28,43,.94), rgba(10,16,27,.94));
-    box-shadow: 0 12px 32px rgba(0,0,0,.2);
+  /* ================= LA MÁQUINA ================= */
+  .machine {
+    container-type: inline-size; position: relative; width: 100%; aspect-ratio: 1060 / 1600; overflow: hidden;
+    border-radius: 3.4cqw; background: #2a170b url("maquina/tablero.jpg") center / 100% 100%;
+    box-shadow: 0 1.2cqw 0 #120a04, 0 3.5cqw 6cqw rgba(0,0,0,.7), inset 0 0 0 .35cqw rgba(255,215,165,.18);
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; -webkit-tap-highlight-color: transparent;
   }
-  .card-date { font-size: 21px; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; }
+  .machine.dragging { cursor: grabbing; }
+  .machine::after {   /* luz de lámpara desde arriba a la izquierda (fija: los engranajes giran, la luz no) */
+    content: ""; position: absolute; inset: 0; z-index: 30; pointer-events: none;
+    background:
+      radial-gradient(110% 70% at 16% 6%, rgba(255,226,170,.26), rgba(255,226,170,0) 60%),
+      linear-gradient(165deg, rgba(255,230,180,.06) 0%, rgba(0,0,0,0) 42%, rgba(0,0,0,.34) 100%);
+  }
+  .p { position: absolute; pointer-events: none; }
+  .g {   /* envoltura fija: el relieve y la sombra no giran con el engranaje */
+    position: absolute; pointer-events: none;
+    filter: drop-shadow(0 .45cqw 0 rgba(26,10,3,.92)) drop-shadow(.35cqw 1.5cqw 1.5cqw rgba(0,0,0,.55));
+  }
+  .g img { display: block; width: 100%; height: 100%; will-change: transform; transition: none; }
+  .ready .g img { transition: transform .62s cubic-bezier(.25,1.08,.4,1); }
+  .tapa { z-index: 12; filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.6)); }
+  .marco { z-index: 14; filter: drop-shadow(0 .5cqw .6cqw rgba(0,0,0,.6)); }
+  .marco::after {  /* cristal */
+    content: ""; position: absolute; left: 17%; top: 17%; width: 66%; height: 66%; border-radius: 12%;
+    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,0) 42%); box-shadow: inset 0 0 1.4cqw rgba(0,0,0,.35);
+  }
+  .luna { z-index: 8; }
+  .luna svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .luna::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; box-shadow: inset 0 0 2.4cqw rgba(0,0,0,.6); background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.16), rgba(255,255,255,0) 40%); }
+  .plate {
+    position: absolute; z-index: 9; display: flex; align-items: center; justify-content: center; border-radius: 1.3cqw;
+    background: var(--tx-laton) center / cover;
+    box-shadow: inset 0 .3cqw .2cqw rgba(255,248,210,.85), inset 0 -.4cqw .6cqw rgba(80,50,5,.5), 0 .5cqw 0 rgba(60,35,5,.9), 0 1.4cqw 2.2cqw rgba(0,0,0,.6);
+  }
+  .plate::before, .plate::after { content: ""; position: absolute; top: 50%; width: 2.3cqw; height: 2.3cqw; margin-top: -1.15cqw; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff4c9, #b98a2c 55%, #6e4d10); box-shadow: 0 .15cqw .25cqw rgba(0,0,0,.6); }
+  .plate::before { left: 2.4cqw; } .plate::after { right: 2.4cqw; }
+  .plate span { font: 700 9.2cqw/1 var(--serif); letter-spacing: .08em; color: #4a3008; text-shadow: 0 .2cqw 0 rgba(255,244,200,.85), 0 -.12cqw 0 rgba(60,35,0,.4); }
+  .rotulo { position: absolute; z-index: 9; left: 0; width: 100%; text-align: center; font: 700 2.4cqw/1 var(--serif); letter-spacing: .6em; text-indent: .6em; color: rgba(255,220,160,.55); text-shadow: 0 -.15cqw 0 rgba(0,0,0,.7); }
+
+/* ================= TARJETA DE PAPEL ================= */
+  .paper {
+    position: relative; margin-top: 7cqw; padding: 18px 16px 14px; border-radius: 4px 4px 10px 10px; color: var(--ink);
+    background: var(--tx-papel) center / 420px auto;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 14px 22px rgba(0,0,0,.5), 0 2px 3px rgba(0,0,0,.5);
+  }
+  .paper::before {  /* cinta adhesiva */
+    content: ""; position: absolute; top: -9px; left: 50%; width: 84px; height: 20px; margin-left: -42px; transform: rotate(-2deg);
+    background: rgba(255,238,170,.62); box-shadow: 0 1px 2px rgba(0,0,0,.25);
+  }
+  .paper-head { display: flex; gap: 14px; align-items: center; }
+  .moon-mini { width: 64px; height: 64px; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+  .card-date { font: 700 23px/1.2 var(--serif); }
   .hoy-tag {
-    display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 9px;
-    font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #080d18; background: var(--green); border-radius: 999px;
+    display: inline-block; vertical-align: middle; margin-left: 8px; padding: 0 8px; border: 2px solid #b3261e; border-radius: 6px;
+    color: #b3261e; font: 800 12px/1.6 sans-serif; letter-spacing: .16em; transform: rotate(-4deg);
   }
-  .card-sub { margin-top: 2px; font-size: 14px; color: var(--muted); }
-  .card-moon { margin-top: 10px; font-size: 16px; color: #c6d2d8; }
-  .card-moon b { color: var(--gold); font-weight: 700; }
-  .card-events { display:grid; gap:7px; margin-top:10px; font-size:13px; line-height:1.35; }
-  .card-events:empty { display:none; }
-  .card-events div { display:flex; align-items:center; gap:8px; width:fit-content; max-width:100%; padding:6px 9px; border:1px solid rgba(242,200,121,.3); border-radius:8px; background:rgba(242,200,121,.08); }
-  .ev-luna { color: #e8e8e4; }
-  .ev-lluvia { color: #d1c8ee; border-color:rgba(184,174,216,.3)!important; background:rgba(184,174,216,.08)!important; }
-  .ev-cometa { color: var(--cyan); border-color:rgba(146,201,214,.28)!important; background:rgba(146,201,214,.08)!important; }
-  .card-next { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); font-size: 14px; color: var(--muted); line-height: 1.45; }
-  .card-note { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .card-sub { margin-top: 3px; font-size: 14px; color: var(--paper-ink); }
+  .card-moon { margin-top: 12px; font-size: 16px; }
+  .card-moon b { color: #8a5200; }
+  .card-events { margin-top: 8px; font-size: 15px; line-height: 1.5; }
+  .ev-luna { color: #8a5200; } .ev-lluvia { color: #55419b; } .ev-bis { color: #1f6f86; }
+  .upnext { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(70,45,20,.4); font-size: 14px; line-height: 1.6; color: var(--paper-ink); }
+  .upnext b { color: var(--ink); }
+  .card-note { margin-top: 6px; font-size: 12px; color: var(--paper-ink); }
 
-  .events-legend { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:0 0 7px; color:var(--muted); font-size:10px; }
-  .events-legend span { display:inline-flex; align-items:center; gap:6px; }
-  .legend-fullmoon { width:9px; height:9px; border-radius:50%; background-image:url("moon-surface.png"); background-size:cover; background-position:center; box-shadow:0 0 8px rgba(255,255,255,.4); }
-  .legend-meteor { color:#b8aed8; font-size:15px; font-style:normal; line-height:1; }
-  .legend-comet { color:#92c9d6; font-size:14px; font-style:normal; line-height:1; }
-  .steppers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .stepper { border: 1px solid var(--line); border-radius: 11px; background: rgba(15,23,36,.78); padding: 6px; }
-  .stepper .lbl { display: block; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-  .stepper .btns { display: flex; gap: 4px; }
-  button { font: inherit; cursor: pointer; }
-  button:focus-visible, .pick input:focus-visible + button { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .stepper button {
-    flex: 1; height: 36px; border-radius: 8px; border: 0; font-size: 18px; line-height: 1;
-    background: rgba(112,214,181,.13); color: var(--green);
+  /* ================= TECLAS ================= */
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .key-group .lbl { display: block; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--beige); margin-bottom: 6px; text-shadow: 0 1px 1px rgba(0,0,0,.7); }
+  .key-group .btns { display: flex; gap: 6px; }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .keycap {
+    flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px;
+    color: #4c2c12; font-weight: 800;
+    background: linear-gradient(rgba(255,255,255,.30), rgba(255,255,255,0) 45%, rgba(120,70,25,.18)), var(--tx-pino) center / 240% auto;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 3px 0 #8a6338, 0 6px 7px rgba(0,0,0,.55);
+    transition: transform .08s, box-shadow .08s;
   }
-  .stepper button:active { background: rgba(112,214,181,.3); }
-  .stepper button svg { display:block; width:17px; height:17px; margin:auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .actions button {
-    height: 40px; border-radius: 11px; font-size: 14px; font-weight: 650;
-    border: 1px solid rgba(184,174,216,.36); color: #d4cbed; background: linear-gradient(145deg, rgba(34,36,55,.82), rgba(20,25,39,.9));
-  }
-  .actions button:active { background: rgba(184,174,216,.2); }
-
-  .action-icon { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-  .action-icon svg { width:16px; height:16px; flex:none; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-
-
+  .keycap:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 #8a6338, 0 2px 3px rgba(0,0,0,.5); }
+  .keycap svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .actions .keycap { height: 50px; font-size: 15px; }
   .pick { position: relative; display: block; }
-  .pick button { width: 100%; }
+  .pick .keycap { width: 100%; }
   .pick input { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; }
 
-  .hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; line-height: 1.5; }
-  footer { text-align: center; color: #7c829c; font-size: 12px; margin-top: 14px; }
+  .hint { text-align: center; color: var(--beige); font-size: 13px; margin-top: 18px; line-height: 1.55; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+  footer { text-align: center; color: #b9a581; font-size: 12px; margin-top: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ready .ring, .ready .ring text, .ready .planet { transition: none; }
-  }
+  
+  @media (prefers-reduced-motion: reduce) { .ready .g img { transition: none; } .keycap { transition: none; } }
 </style>
 </head>
 <body>
-<canvas id="sky"></canvas>
-<div class="nebula"></div>
 <main class="app">
-<svg id="orbita" viewBox="0 0 440 440" role="application" tabindex="0" aria-label="Calendario orbital del año">
-    <defs>
-      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#f2c879" stop-opacity=".5"/>
-        <stop offset="60%" stop-color="#dea96b" stop-opacity=".15"/>
-        <stop offset="100%" stop-color="#dea96b" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="planetGrad" cx="34%" cy="28%" r="78%">
-        <stop offset="0%" stop-color="#f1fff9"/>
-        <stop offset="35%" stop-color="#a0e9d1"/>
-        <stop offset="70%" stop-color="#55c4a0"/>
-        <stop offset="100%" stop-color="#287e73"/>
-      </radialGradient>
-      <radialGradient id="sunCore" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#fff6d9"/><stop offset="45%" stop-color="#f2c879"/><stop offset="100%" stop-color="#b97852"/></radialGradient>
-      <linearGradient id="meteorEvent" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#8f83b9" stop-opacity="0"/><stop offset=".75" stop-color="#c9bee9"/><stop offset="1" stop-color="#f2eaff"/></linearGradient>
-      <linearGradient id="cometTail" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#92c9d6" stop-opacity="0"/><stop offset=".7" stop-color="#92c9d6" stop-opacity=".55"/><stop offset="1" stop-color="#e2fbff"/></linearGradient>
-      <filter id="celestialGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f2f2f5"/>
-        <stop offset="35%" stop-color="#b9b9c2"/>
-        <stop offset="55%" stop-color="#8e8e99"/>
-        <stop offset="75%" stop-color="#d7d7dd"/>
-        <stop offset="100%" stop-color="#a9a9b3"/>
-      </linearGradient>
-      <filter id="selectorShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".45"/></filter>
-      <linearGradient id="selectorGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1b2b3a" stop-opacity=".97"/>
-        <stop offset="100%" stop-color="#101923" stop-opacity=".97"/>
-      </linearGradient>
-      <linearGradient id="selectorActive" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#a0e9d1"/>
-        <stop offset="100%" stop-color="#70d6b5"/>
-      </linearGradient>
+  <h1 class="sr-only">Perpetuo, calendario perpetuo de engranajes</h1>
 
-      <clipPath id="moonClip"><circle cx="220" cy="220" r="46"/></clipPath>
-      <clipPath id="moonTinyClip"><circle cx="0" cy="0" r="5"/></clipPath>
-    </defs>
-    <g id="stars"></g>
-    <g id="yearLayer"></g>
-    <g id="dial">
-      <circle cx="220" cy="220" r="84" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="4"/>
-      <circle cx="220" cy="220" r="84" fill="none" stroke="url(#metal)" stroke-width="1.8" opacity=".8"/>
-      <circle cx="220" cy="220" r="116" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="4"/>
-      <circle cx="220" cy="220" r="116" fill="none" stroke="url(#metal)" stroke-width="1.8" opacity=".8"/>
-      <circle cx="220" cy="220" r="148" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="5"/>
-      <circle cx="220" cy="220" r="148" fill="none" stroke="url(#metal)" stroke-width="2.6"/>
-    </g>
-    <g id="ringDay" class="ring"></g>
-    <g id="ringMonth" class="ring"></g>
-    <g id="ringWeek" class="ring"></g>
-    <g id="slider" pointer-events="none">
-      <rect x="206" y="76" width="28" height="74" rx="10" fill="url(#selectorGlass)" stroke="rgba(190,211,222,.42)" stroke-width="1.1" filter="url(#selectorShadow)"/>
-      <path d="M209 100h22M209 123h22" stroke="rgba(190,211,222,.16)" stroke-width="1"/>
-      <rect x="209" y="79" width="22" height="19" rx="6" fill="url(#selectorActive)"/>
-      <text id="slDay" x="220" y="89" fill="#10251f" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="central">—</text>
-      <text id="slMonth" x="220" y="112" fill="#e4edf0" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">—</text>
-      <text id="slWeek" x="220" y="136" fill="#aabac4" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">—</text>
-    </g>
-    <circle cx="220" cy="220" r="59" fill="url(#sunGlow)" pointer-events="none"/><circle cx="220" cy="220" r="11" fill="url(#sunCore)" filter="url(#celestialGlow)" pointer-events="none"/>
-    <g id="moon" pointer-events="none">
-      <g clip-path="url(#moonClip)">
-        <image href="moon-surface.png" x="174" y="174" width="92" height="92" preserveAspectRatio="xMidYMid slice"/>
-        <path id="moonShadow" d="" fill="#080d18" opacity=".94"/>
-      </g>
-      <circle cx="220" cy="220" r="46" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
-    </g>
-    <g id="planet" class="planet" pointer-events="none">
-      <circle cx="0" cy="0" r="18" fill="#70d6b5" opacity=".16" filter="url(#celestialGlow)"/>
-      <circle cx="0" cy="0" r="11" fill="url(#planetGrad)" stroke="#e2fff6" stroke-width=".8"/>
-      <path d="M-6.5 2.6 Q-2.6 6.5 1.3 5.2 M1.3-6.5 Q5.2-5.2 6.5-2.6" fill="none" stroke="#276c64" stroke-width=".8" opacity=".5"/>
-      <ellipse cx="-3.9" cy="-4.6" rx="3.1" ry="1.8" transform="rotate(-35 -3.9 -4.6)" fill="#f1fff9" opacity=".8"/>
-    </g>
-    <text id="hoyLabel" x="0" y="0" fill="#70d6b5" font-size="12" font-weight="700" text-anchor="middle" style="display:none">Hoy</text>
-  </svg>
+  <section class="machine" id="machine" aria-label="Máquina de engranajes del calendario"></section>
 
-  <div class="detail-panel" id="detailPanel">
-  <div class="events-legend" aria-label="Leyenda de eventos astronómicos"><span><i class="legend-fullmoon"></i>Luna llena</span><span><i class="legend-meteor">✦</i>Lluvia de meteoros</span><span><i class="legend-comet">☄</i>Cometa bisiesto</span></div>
-
-  <section class="card" aria-live="polite">
-    <div class="card-date" id="cardDate">—</div>
-    <div class="card-sub" id="cardSub"></div>
+<section class="paper" aria-live="polite">
+    <div class="paper-head">
+      <svg class="moon-mini" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><clipPath id="mmClip"><circle cx="32" cy="32" r="29"/></clipPath></defs>
+        <g clip-path="url(#mmClip)">
+          <image href="moon-surface.png" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice"/>
+          <path id="moonShadow2" d="" fill="#16110c" opacity=".93"/>
+        </g>
+        <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(60,40,20,.55)" stroke-width="1.2"/>
+      </svg>
+      <div>
+        <div class="card-date" id="cardDate">—</div>
+        <div class="card-sub" id="cardSub"></div>
+      </div>
+    </div>
     <div class="card-moon" id="cardMoon">—</div>
     <div class="card-events" id="cardEvents"></div>
-    <div class="card-next" id="cardNext"></div>
+    <div class="upnext" id="cardNext"></div>
     <div class="card-note" id="cardNote"></div>
   </section>
 
-  <div class="steppers">
-    <div class="stepper" role="group" aria-label="Día">
+  <div class="keys">
+    <div class="key-group" role="group" aria-label="Día">
       <span class="lbl">Día</span>
-      <div class="btns"><button type="button" id="dayPrev" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" id="dayNext" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+      <div class="btns"><button type="button" class="keycap" id="dayPrev" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" class="keycap" id="dayNext" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
     </div>
-    <div class="stepper" role="group" aria-label="Mes">
+    <div class="key-group" role="group" aria-label="Mes">
       <span class="lbl">Mes</span>
-      <div class="btns"><button type="button" id="monPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" id="monNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+      <div class="btns"><button type="button" class="keycap" id="monPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" class="keycap" id="monNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
     </div>
-    <div class="stepper" role="group" aria-label="Año">
+    <div class="key-group" role="group" aria-label="Año">
       <span class="lbl">Año</span>
-      <div class="btns"><button type="button" id="yrPrev" aria-label="Año anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" id="yrNext" aria-label="Año siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+      <div class="btns"><button type="button" class="keycap" id="yrPrev" aria-label="Año anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" class="keycap" id="yrNext" aria-label="Año siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
     </div>
   </div>
   <div class="actions">
-    <button type="button" id="btnToday" class="action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5A8 8 0 1 1 17.7 6"/><path d="M20 4v5h-5"/><path d="M12 7v5l3 2"/></svg>Hoy</button>
+    <button type="button" class="keycap" id="btnToday"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5A8 8 0 1 1 17.7 6"/><path d="M20 4v5h-5"/><path d="M12 7v5l3 2"/></svg>Hoy</button>
     <div class="pick">
       <input type="date" id="datePick" min="1583-01-01" max="9999-12-31" tabindex="-1" aria-label="Elegir una fecha">
-      <button type="button" id="btnPick" class="action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>Elegir fecha</button>
+      <button type="button" class="keycap" id="btnPick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Elegir fecha</button>
     </div>
   </div>
 
-  <p class="hint">Arrastra el planeta o cualquier anillo, o toca un día, un mes o un punto de la órbita. En teclado: ← → día, ↑ ↓ semana, Re Pág / Av Pág mes, Inicio hoy.</p>
-  <footer>Órbita · todo se calcula en tu dispositivo, sin conexión</footer>
-  </div>
+  <p class="hint">Gira un engranaje con el dedo (el aro grande es el día, las dos esferas son el mes y la semana), o toca un número. En teclado: ← → día, ↑ ↓ semana, Re Pág / Av Pág mes, Inicio hoy.</p>
+  <footer>Perpetuo · todo se calcula en tu dispositivo, sin conexión</footer>
 </main>
+
+
 <script>
 "use strict";
-/* ============ Órbita — todo calculado en local, sin red ============ */
+/* ============ Perpetuo — todo calculado en local, sin red ============ */
 const $ = id => document.getElementById(id);
-const CX = 220, CY = 220, RX = 185, RY = 170;      // centro y radios de la órbita
-const MR = 46;                                       // radio de la Luna
-const RINGS = { day: 132, month: 100, week: 68 };   // anillos concéntricos: día (fuera), mes, semana (dentro)
-const GREEN = "#70d6b5";
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-const MESES_C = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
-const SEMANA_C = ["Lu","Ma","Mi","Ju","Vi","Sá","Do"];   // dos letras: "Mar" ya es marzo
 const LUNAS = ["Luna del Lobo","Luna de Nieve","Luna del Gusano","Luna Rosa","Luna de las Flores",
   "Luna de Fresa","Luna del Ciervo","Luna del Esturión","Luna de la Cosecha","Luna del Cazador",
   "Luna del Castor","Luna Fría"];
 const LLUVIAS = [
-  { m: 0,  d: 3,  n: "Cuadrántidas" },
-  { m: 3,  d: 22, n: "Líridas" },
-  { m: 7,  d: 12, n: "Perseidas" },
-  { m: 9,  d: 21, n: "Oriónidas" },
-  { m: 10, d: 17, n: "Leónidas" },
-  { m: 11, d: 14, n: "Gemínidas" }
+  { m: 0,  d: 3,  n: "Cuadrántidas" }, { m: 3,  d: 22, n: "Líridas" }, { m: 7,  d: 12, n: "Perseidas" },
+  { m: 9,  d: 21, n: "Oriónidas" },    { m: 10, d: 17, n: "Leónidas" }, { m: 11, d: 14, n: "Gemínidas" }
 ];
 const MIN_YEAR = 1583, MAX_YEAR = 9999;
 
-/* ---- Fechas: toda la aritmética de días pasa por UTC para que el horario de verano no mueva un día ---- */
+/* ---- Fechas: la aritmética de días pasa por UTC para que el horario de verano no mueva un día ---- */
 const utcDay = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 const diffDays = (a, b) => Math.round((utcDay(b) - utcDay(a)) / 86400000);
 const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 const daysInYear = y => isLeap(y) ? 366 : 365;
 const dayOfYear = d => Math.round((utcDay(d) - Date.UTC(d.getFullYear(), 0, 1)) / 86400000) + 1;
+const daysInMonth = d => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
 function dateFromDoy(year, doy) { const d = new Date(year, 0, 1); d.setDate(doy); return d; }
 function isoWeek(d) {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -275,8 +221,8 @@ function nextFeb29(from) {
   return new Date(y, 1, 29);
 }
 const fmtFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const fmtFechaCorta = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
 const fmtDiaMes = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" });
+const fmtFechaCorta = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---- Luna: luna nueva de referencia 6 ene 2000 18:14 UTC, mes sinódico 29.530588853 días ---- */
@@ -302,61 +248,38 @@ function moonPhase(age) {
   else name = "Menguante";
   return { name, illum, f };
 }
-/* Sombra de la Luna: la zona oscura queda entre el limbo y el terminador (elipse). */
-function moonShadowPath(f) {
-  const R = MR, th = 2 * Math.PI * f, c = Math.cos(th);
-  const waxing = f < 0.5;
+function moonShadowPath(f, R, cx, cy) {
+  const th = 2 * Math.PI * f, c = Math.cos(th), waxing = f < 0.5;
   const rx = Math.abs(R * c).toFixed(2);
-  const limbSweep = waxing ? 0 : 1;
-  const termSweep = waxing ? (c > 0 ? 0 : 1) : (c < 0 ? 0 : 1);   // corregido: antes estaba al revés y la Luna salía oscura en luna llena
-  return "M " + CX + " " + (CY - R) + " A " + R + " " + R + " 0 0 " + limbSweep + " " + CX + " " + (CY + R) +
-    " A " + rx + " " + R + " 0 0 " + termSweep + " " + CX + " " + (CY - R) + " Z";
+  const limbSweep = waxing ? 0 : 1, termSweep = waxing ? (c > 0 ? 0 : 1) : (c > 0 ? 1 : 0);   // el terminador cae del lado contrario al del limbo oscuro cuando la fase es de media luna o menos
+  return "M " + cx + " " + (cy - R) + " A " + R + " " + R + " 0 0 " + limbSweep + " " + cx + " " + (cy + R) +
+    " A " + rx + " " + R + " 0 0 " + termSweep + " " + cx + " " + (cy - R) + " Z";
 }
-
-/* ---- Luna precisa (fechas de luna llena): elongación Sol-Luna con longitudes
-   eclípticas de baja precisión (Meeus, cap. 25 y 47). Error ~10 min cerca del presente. ---- */
+/* Elongación Sol-Luna con longitudes eclípticas de baja precisión (Meeus, caps. 25 y 47). Error ~10 min cerca del presente. */
 function sunMoonElongation(date) {
   const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
-  const d = noon.getTime() / 86400000 - 10957.5; // días desde J2000.0
-  const rad = Math.PI / 180;
-  const norm = x => ((x % 360) + 360) % 360;
+  const d = noon.getTime() / 86400000 - 10957.5, rad = Math.PI / 180, norm = x => ((x % 360) + 360) % 360;
   const Ms = norm(357.529 + 0.98560028 * d);
   const lamSun = norm(280.459 + 0.98564736 * d + 1.915 * Math.sin(Ms * rad) + 0.020 * Math.sin(2 * Ms * rad));
-  const L0 = norm(218.316 + 13.176396 * d);
-  const M = norm(134.963 + 13.064993 * d);
-  const F = norm(93.272 + 13.229350 * d);
-  const D = norm(297.850 + 12.190749 * d);
-  const lamMoon = norm(L0
-    + 6.289 * Math.sin(M * rad)
-    + 1.274 * Math.sin((2 * D - M) * rad)
-    + 0.658 * Math.sin(2 * D * rad)
-    + 0.214 * Math.sin(2 * M * rad)
-    - 0.186 * Math.sin(Ms * rad)
-    - 0.114 * Math.sin(2 * F * rad)
-    + 0.059 * Math.sin((2 * D - 2 * M) * rad)
-    + 0.057 * Math.sin((2 * D - Ms - M) * rad)
-    + 0.053 * Math.sin((2 * D + M) * rad)
-    + 0.046 * Math.sin((2 * D - Ms) * rad)
-    + 0.041 * Math.sin((Ms - M) * rad)
-    - 0.035 * Math.sin(D * rad)
-    - 0.031 * Math.sin((Ms + M) * rad)
-    - 0.015 * Math.sin((2 * F - 2 * D) * rad)
-    + 0.011 * Math.sin((2 * D - M - Ms) * rad));
+  const L0 = norm(218.316 + 13.176396 * d), M = norm(134.963 + 13.064993 * d);
+  const F = norm(93.272 + 13.229350 * d), D = norm(297.850 + 12.190749 * d);
+  const lamMoon = norm(L0 + 6.289 * Math.sin(M * rad) + 1.274 * Math.sin((2 * D - M) * rad) + 0.658 * Math.sin(2 * D * rad)
+    + 0.214 * Math.sin(2 * M * rad) - 0.186 * Math.sin(Ms * rad) - 0.114 * Math.sin(2 * F * rad)
+    + 0.059 * Math.sin((2 * D - 2 * M) * rad) + 0.057 * Math.sin((2 * D - Ms - M) * rad) + 0.053 * Math.sin((2 * D + M) * rad)
+    + 0.046 * Math.sin((2 * D - Ms) * rad) + 0.041 * Math.sin((Ms - M) * rad) - 0.035 * Math.sin(D * rad)
+    - 0.031 * Math.sin((Ms + M) * rad) - 0.015 * Math.sin((2 * F - 2 * D) * rad) + 0.011 * Math.sin((2 * D - M - Ms) * rad));
   return norm(lamMoon - lamSun);
 }
-/* Lunas llenas del año: [{doy, name}]. El nombre es el tradicional del mes de la fecha local del cruce. */
 function findFullMoons(year) {
   const out = [];
   let prevE = null, prevNoon = null;
   const start = new Date(year, 0, 0, 12, 0, 0);
   for (let i = 0; i < 368; i++) {
-    const date = new Date(start);
-    date.setDate(date.getDate() + i);
+    const date = new Date(start); date.setDate(date.getDate() + i);
     const e = sunMoonElongation(date);
     const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
     if (prevE !== null && prevE < 180 && e >= 180) {
-      const frac = (180 - prevE) / (e - prevE);
-      const cross = new Date(prevNoon.getTime() + frac * 86400000);
+      const cross = new Date(prevNoon.getTime() + (180 - prevE) / (e - prevE) * 86400000);
       const cd = new Date(cross.getFullYear(), cross.getMonth(), cross.getDate());
       if (cd.getFullYear() === year) out.push({ doy: dayOfYear(cd), name: LUNAS[cd.getMonth()] });
     }
@@ -364,383 +287,211 @@ function findFullMoons(year) {
   }
   return out;
 }
-/* Eventos del año (lunas llenas y lluvias), guardados en memoria para no recalcular. */
 const eventCache = {};
 function eventsOf(year) {
   if (eventCache[year]) return eventCache[year];
   const out = [];
-  findFullMoons(year).forEach(fm => out.push({ date: dateFromDoy(year, fm.doy), label: fm.name + " (luna llena)", kind: "luna" }));
-  LLUVIAS.forEach(l => out.push({ date: new Date(year, l.m, l.d), label: l.n + " (lluvia de meteoros)", kind: "lluvia" }));
+  findFullMoons(year).forEach(fm => out.push({ date: dateFromDoy(year, fm.doy), name: fm.name, kind: "luna" }));
+  LLUVIAS.forEach(l => out.push({ date: new Date(year, l.m, l.d), name: l.n, kind: "lluvia" }));
   return (eventCache[year] = out);
 }
-/* Próximo evento de un tipo (luna llena o lluvia) después de una fecha. */
 function nextOfKind(from, kind) {
   const y = from.getFullYear();
-  const list = eventsOf(y).concat(y < MAX_YEAR ? eventsOf(y + 1) : [])
-    .filter(e => e.kind === kind && diffDays(from, e.date) > 0).sort((a, b) => a.date - b.date);
-  return list[0] || null;
+  return eventsOf(y).concat(y < MAX_YEAR ? eventsOf(y + 1) : [])
+    .filter(e => e.kind === kind && diffDays(from, e.date) > 0).sort((a, b) => a.date - b.date)[0] || null;
 }
-
-/* ---- Geometría de la órbita ---- */
-function angleForDay(doy, n) { return (-90 + (doy - 1) / n * 360) * Math.PI / 180; }
-function orbitPoint(a, sx, sy) { return { x: CX + RX * sx * Math.cos(a), y: CY + RY * sy * Math.sin(a) }; }
-/* Día del año más cercano a un punto tocado sobre la órbita. */
-function doyFromPoint(p, n) {
-  const ang = Math.atan2((p.y - CY) / RY, (p.x - CX) / RX) * 180 / Math.PI;
-  const frac = ((ang + 90) % 360 + 360) % 360 / 360;
-  let doy = Math.round(frac * n) + 1;
-  if (doy > n) doy = 1;
-  return doy;
-}
+const cuando = n => n === 1 ? "mañana" : "en " + n + " días";
 
 /* ---- Estado ---- */
 let hoy = new Date(); hoy.setHours(0, 0, 0, 0);
 let sel = new Date(hoy);
-let currentYear = null;
-let fullMoons = {};     // nº de día del año -> nombre de la luna llena
-let meteorByDay = {};   // nº de día del año -> nombre de la lluvia
-let cometInfo = false;  // el usuario tocó el cometa
 
-/* ---- Estrellas fijas del dibujo ---- */
-(function buildStars() {
-  let seed = 1234567;
-  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  let s = "";
-  for (let i = 0; i < 40; i++) {
-    const x = (rnd() * 440).toFixed(1), y = (rnd() * 440).toFixed(1);
-    const r = (0.5 + rnd() * 1.1).toFixed(2);
-    const c = rnd() < 0.7 ? "#ffffff" : (rnd() < 0.5 ? GREEN : "#9a8cc4");
-    s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" opacity="' + (0.10 + rnd() * 0.25).toFixed(2) + '"/>';
+/* ======================== LA MÁQUINA ========================
+   Tablero de 1060 x 1600 unidades. Tres engranajes motrices (día, mes, semana) giran con la fecha;
+   los demás engranan con ellos y su giro sale de la fórmula de engrane, así que los dientes encajan siempre:
+   θ_hijo = -(Tp/Th)·θ_padre + (1 + Tp/Th)·φ + 180° - 180°/Th     (φ: dirección padre→hijo, grados desde arriba, horario) */
+const BW = 1060, BH = 1600;
+const GEARS = [
+  { id: "dia", img: "dia", size: 922, cx: 530, cy: 480, T: 62, Rp: 437.1, root: "dia", z: 2 },
+  { id: "mes", img: "mes", size: 476, cx: 270, cy: 1175, T: 30, Rp: 214.0, root: "mes", z: 3, hub: 0.9 },
+  { id: "sem", img: "sem", size: 476, cx: 790, cy: 1175, T: 30, Rp: 214.0, root: "sem", z: 3, hub: 0.9 },
+  { id: "p1", img: "p1", size: 246, T: 14, Rp: 98.7, parent: "dia", dir: 223, z: 4, hub: 0.55 },
+  { id: "p2", img: "p2", size: 202, T: 11, Rp: 77.5, parent: "dia", dir: 317, z: 4, hub: 0.5 },
+  { id: "p3", img: "p3", size: 160, T: 8,  Rp: 56.4, parent: "dia", dir: 143, z: 4, hub: 0.45 },
+  { id: "p8", img: "p8", size: 174, T: 9,  Rp: 63.4, parent: "dia", dir: 37,  z: 4, hub: 0.45 },
+  { id: "p4", img: "p4", size: 220, T: 12, Rp: 85.6, parent: "mes", dir: 118, z: 4, hub: 0.55 },
+  { id: "p6", img: "p6", size: 176, T: 9,  Rp: 64.2, parent: "p4",  dir: 20,  z: 5, hub: 0.45 },
+  { id: "p5", img: "p5", size: 220, T: 12, Rp: 85.6, parent: "sem", dir: 62,  z: 4, hub: 0.55 },
+  { id: "p7", img: "p7", size: 176, T: 9,  Rp: 64.2, parent: "p5",  dir: 160, z: 5, hub: 0.45 }
+];
+const byId = {};
+GEARS.forEach(g => { byId[g.id] = g; });
+GEARS.forEach(g => {
+  if (g.parent) {                                   // posición: tangente al padre
+    const p = byId[g.parent], b = g.dir * Math.PI / 180, d = p.Rp + g.Rp;
+    g.cx = p.cx + d * Math.cos(b); g.cy = p.cy + d * Math.sin(b);
+    g.phi = Math.atan2(g.cx - p.cx, -(g.cy - p.cy)) * 180 / Math.PI;
   }
-  $("stars").innerHTML = s;
-})();
-
-/* ---- Cielo de fondo: las estrellas fijas se pintan una sola vez; solo las que
-   titilan se redibujan (a ~24 cuadros por segundo) para cuidar la batería. ---- */
-(function sky() {
-  const cv = $("sky"), ctx = cv.getContext("2d");
-  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, dpr = 1, twink = [], bg = null, last = 0;
-  function build() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth || 440; H = window.innerHeight || 440;
-    cv.width = W * dpr; cv.height = H * dpr;
-    bg = document.createElement("canvas"); bg.width = cv.width; bg.height = cv.height;
-    const o = bg.getContext("2d"); o.setTransform(dpr, 0, 0, dpr, 0, 0);
-    let seed = 987654321;
-    const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const n = Math.min(900, Math.round(W * H / 1800));
-    twink = [];
-    for (let i = 0; i < n; i++) {
-      const t = rnd();
-      const s = { x: rnd() * W, y: rnd() * H, r: 0.4 + rnd() * 1.3, base: 0.12 + rnd() * 0.35,
-        tw: rnd() < 0.2 ? 0.5 + rnd() * 1.5 : 0, ph: rnd() * Math.PI * 2,
-        tint: t < 0.12 ? "#9a8cc4" : (t < 0.24 ? GREEN : "#ffffff") };
-      if (s.tw && !reduce) twink.push(s); else star(o, s, s.base);
-    }
-    paint(0);
-  }
-  function star(c, s, a) {
-    c.fillStyle = s.tint;
-    if (s.r >= 1.3) {
-      c.globalAlpha = Math.max(0.02, Math.min(1, a * 0.10));
-      c.beginPath(); c.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2); c.fill();
-    }
-    c.globalAlpha = Math.max(0.05, Math.min(1, a));
-    c.beginPath(); c.arc(s.x, s.y, s.r, 0, Math.PI * 2); c.fill();
-    c.globalAlpha = 1;
-  }
-  function paint(t) {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(bg, 0, 0);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    for (const s of twink) star(ctx, s, s.base * (0.55 + 0.45 * Math.sin(t / 1000 * s.tw + s.ph)));
-  }
-  function loop(t) {
-    if (t - last >= 42) { last = t; paint(t); }
-    requestAnimationFrame(loop);
-  }
-  window.addEventListener("resize", build);
-  build();
-  if (!reduce && twink.length && typeof requestAnimationFrame === "function") requestAnimationFrame(loop);
-})();
-
-/* ---- Anillos concéntricos: el día queda fuera, el mes en medio y la semana dentro.
-   Giran alrededor del centro hasta dejar el valor actual en la ventana de arriba. ---- */
-const ringLabels = { day: [], month: [], week: [] };
-const ringRot = { day: 0, month: 0, week: 0 };   // giro acumulado (evita rebobinar al pasar de 31 a 1)
-const ringCount = { day: 31, month: 12, week: 7 };
-function buildRing(key, items, size, color, bold) {
-  const step = 360 / items.length, radius = RINGS[key];
-  let s = "";
-  items.forEach((t, i) => {
-    const a = (i * step - 90) * Math.PI / 180;
-    const x = (CX + radius * Math.cos(a)).toFixed(1), y = (CY + radius * Math.sin(a)).toFixed(1);
-    s += '<text x="' + x + '" y="' + y + '" fill="' + color + '" font-size="' + size + '" font-weight="' + (bold ? 700 : 400) +
-      '" text-anchor="middle" dominant-baseline="central" data-base="' + color + '" data-basew="' + (bold ? 700 : 400) +
-      '" transform="rotate(' + (i * step).toFixed(1) + ' ' + x + ' ' + y + ')">' + t + "</text>";
-  });
-  // marca de hoy en el anillo: un punto verde sobre la etiqueta del día de hoy
-  const todayIdx = { day: hoy.getDate() - 1, month: hoy.getMonth(), week: (hoy.getDay() + 6) % 7 }[key];
-  const markR = { day: 143, month: 111, week: 79 }[key];
-  const ma = (todayIdx * step - 90) * Math.PI / 180;
-  s += '<circle id="todayMark' + key.charAt(0).toUpperCase() + key.slice(1) + '" cx="' + (CX + markR * Math.cos(ma)).toFixed(1) +
-    '" cy="' + (CY + markR * Math.sin(ma)).toFixed(1) + '" r="2.6" fill="' + GREEN + '" stroke="#080d18" stroke-width=".8"/>';
-  const el = $("ring" + key.charAt(0).toUpperCase() + key.slice(1));
-  el.innerHTML = s;
-  ringLabels[key] = Array.from(el.querySelectorAll("text"));
+});
+const pct = (v, total) => (v / total * 100).toFixed(4) + "%";
+function place(el, cx, cy, w, h) {
+  el.style.left = pct(cx - w / 2, BW); el.style.top = pct(cy - h / 2, BH);
+  el.style.width = pct(w, BW); el.style.height = pct(h, BH);
 }
-function buildRings() {
-  buildRing("day", Array.from({ length: 31 }, (_, i) => String(i + 1)), 12, "#6fbf9f", false);
-  buildRing("month", MESES_C, 12, "#a89fc4", true);
-  buildRing("week", SEMANA_C, 12, "#c9a86a", true);
-}
-function spin(key, idx) {
-  const target = -idx * 360 / ringCount[key];
-  const delta = (((target - ringRot[key]) % 360) + 540) % 360 - 180;   // camino más corto
-  ringRot[key] += delta;
-  $("ring" + key.charAt(0).toUpperCase() + key.slice(1)).style.transform = "rotate(" + ringRot[key].toFixed(2) + "deg)";
-  // etiquetas siempre derechas: cada texto contra-rota el giro del anillo
-  const rot = (-ringRot[key]).toFixed(2);
-  ringLabels[key].forEach(t => {
-    t.setAttribute("transform", "rotate(" + rot + " " + t.getAttribute("x") + " " + t.getAttribute("y") + ")");
-  });
-}
-function highlight(labels, active, dimFn, activeColor) {
-  labels.forEach((t, i) => {
-    const on = i === active;
-    t.setAttribute("fill", on ? (activeColor || GREEN) : t.dataset.base);
-    t.setAttribute("font-weight", on ? "800" : t.dataset.basew);
-    t.setAttribute("opacity", dimFn && dimFn(i) ? ".22" : "1");
-  });
-}
-
-/* ---- Capa del año: órbita, puntos de cada día, meses, lunas llenas, lluvias, cometa ---- */
-function buildYear(year) {
-  currentYear = year;
-  const leap = isLeap(year), n = daysInYear(year);
-  fullMoons = {}; meteorByDay = {};
-  let s = '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX + '" ry="' + RY +
-    '" fill="none" stroke="rgba(112,214,181,.48)" stroke-width="1.5"/>';
-
-  const monthStart = new Set();
-  for (let m = 0; m < 12; m++) monthStart.add(dayOfYear(new Date(year, m, 1)));
-  for (let doy = 1; doy <= n; doy++) {
-    const p = orbitPoint(angleForDay(doy, n), 1, 1);
-    const start = monthStart.has(doy);
-    s += '<circle class="dot" data-doy="' + doy + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
-      '" r="' + (start ? 2.8 : 1.9) + '" fill="' + GREEN + '" opacity="' + (start ? 0.95 : 0.5) + '"/>';
-  }
-
-  findFullMoons(year).forEach(fm => {
-    fullMoons[fm.doy] = fm.name;
-    const p = orbitPoint(angleForDay(fm.doy, n), 1.06, 1.07);
-    const x = p.x.toFixed(1), y = p.y.toFixed(1);
-    s += '<g class="event-fullmoon" aria-label="Luna llena: ' + fm.name + '">' +
-      '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#ffffff" opacity=".18" filter="url(#celestialGlow)"/>' +
-      '<g clip-path="url(#moonTinyClip)" transform="translate(' + x + ' ' + y + ')">' +
-      '<image href="moon-surface.png" x="-5" y="-5" width="10" height="10" preserveAspectRatio="xMidYMid slice"/></g>' +
-      '<circle cx="' + x + '" cy="' + y + '" r="5" fill="none" stroke="#d8d8d2" stroke-width=".6"/>' +
-      '<circle class="dot" data-doy="' + fm.doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
-  });
-
-  LLUVIAS.forEach(l => {
-    const doy = dayOfYear(new Date(year, l.m, l.d));
-    meteorByDay[doy] = l.n;
-    const p = orbitPoint(angleForDay(doy, n), 1.06, 1.07);
-    const x = p.x.toFixed(1), y = p.y.toFixed(1);
-    s += '<g class="event-meteor" aria-label="Lluvia de meteoros: ' + l.n + '">' +
-      '<path d="M ' + (p.x - 3).toFixed(1) + ' ' + (p.y + 3).toFixed(1) + ' L ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 3).toFixed(1) + '" stroke="url(#meteorEvent)" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<path d="M ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 3).toFixed(1) + ' l -1 2 l 3 -1 Z" fill="#f2eaff"/>' +
-      '<circle class="dot" data-doy="' + doy + '" cx="' + x + '" cy="' + y + '" r="10" fill="transparent"/></g>';
-  });
-
-  // cometa bisiesto: solo en años bisiestos, junto al 29 de febrero
-  if (leap) {
-    const a = angleForDay(60, n);
-    const p = orbitPoint(a, 1.09, 1.1);
-    const hx = p.x.toFixed(1), hy = p.y.toFixed(1);
-    s += '<g class="cometa" data-cometa="1">' +
-      '<circle cx="' + hx + '" cy="' + hy + '" r="16" fill="transparent"/>' +
-      '<path d="M ' + (p.x + 1).toFixed(1) + ' ' + (p.y - 1).toFixed(1) + ' Q ' + (p.x + 12).toFixed(1) + ' ' + (p.y + 1).toFixed(1) + ' ' + (p.x + 23).toFixed(1) + ' ' + (p.y + 12).toFixed(1) + '" fill="none" stroke="url(#cometTail)" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M ' + (p.x + 2).toFixed(1) + ' ' + (p.y - 1).toFixed(1) + ' Q ' + (p.x + 12).toFixed(1) + ' ' + (p.y + 2).toFixed(1) + ' ' + (p.x + 20).toFixed(1) + ' ' + (p.y + 10).toFixed(1) + '" fill="none" stroke="#c9f3f8" stroke-width="1" stroke-linecap="round" opacity=".85"/>' +
-      '<circle cx="' + hx + '" cy="' + hy + '" r="8" fill="#92c9d6" opacity=".2"/>' +
-      '<circle cx="' + hx + '" cy="' + hy + '" r="4.5" fill="url(#planetGrad)" stroke="#e2fbff" stroke-width="1"/>' +
-      '<ellipse cx="' + (p.x - 1.4).toFixed(1) + '" cy="' + (p.y - 1.6).toFixed(1) + '" rx="1.4" ry=".8" fill="#fff" opacity=".9"/>' +
-      '<text x="' + (p.x + 6).toFixed(1) + '" y="' + (p.y - 14).toFixed(1) + '" fill="#92c9d6" font-size="11" font-weight="700">29 Feb</text>' +
-      "</g>";
-  }
-
-  // marca de hoy en la órbita (si el año mostrado es el actual)
-  if (year === hoy.getFullYear()) {
-    const p = orbitPoint(angleForDay(dayOfYear(hoy), n), 1, 1);
-    s += '<circle id="todayMark" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
-      '" r="5.5" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".85"/>';
-  }
-  $("yearLayer").innerHTML = s;
-}
-
-/* ---- Dibujo de todo: planeta, anillos, Luna, tarjeta ---- */
-function render() {
-  const y = sel.getFullYear();
-  if (y !== currentYear) buildYear(y);
-  const n = daysInYear(y), doy = dayOfYear(sel);
-  const p = orbitPoint(angleForDay(doy, n), 1, 1);
-
-  const planet = $("planet");
-  planet.style.transform = "translate(" + p.x.toFixed(1) + "px, " + p.y.toFixed(1) + "px)";
-  planet.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
-  const isToday = sel.getTime() === hoy.getTime();
-  const hl = $("hoyLabel");
-  hl.style.display = isToday ? "" : "none";
-  if (isToday) { hl.setAttribute("x", (p.x + 16).toFixed(1)); hl.setAttribute("y", (p.y - 12).toFixed(1)); }
-  const tm = $("todayMark");
-  if (tm) tm.style.display = isToday ? "none" : "";
-  // marcas de hoy en los anillos: solo tienen sentido en el año actual
-  const showMarks = y === hoy.getFullYear();
-  ["Day", "Month", "Week"].forEach(k => {
-    const m = $("todayMark" + k);
-    if (m) m.style.display = showMarks ? "" : "none";
-  });
-
-  const dim = new Date(y, sel.getMonth() + 1, 0).getDate();   // días que tiene este mes
-  const weekIdx = (sel.getDay() + 6) % 7;                      // LUN=0 ... DOM=6
-  spin("day", sel.getDate() - 1);
-  spin("month", sel.getMonth());
-  spin("week", weekIdx);
-  const dayIdx = sel.getDate() - 1;
-  highlight(ringLabels.day, dayIdx, i => i !== dayIdx || i + 1 > dim, "#70d6b5");
-  highlight(ringLabels.month, sel.getMonth(), i => i !== sel.getMonth(), "#c9bee9");
-  highlight(ringLabels.week, weekIdx, i => i !== weekIdx, "#f2c879");
-  document.querySelectorAll("#yearLayer [data-month]").forEach(t => {
-    t.setAttribute("fill", +t.dataset.month === sel.getMonth() ? GREEN : "#b8aed8");
-  });
-
-  $("slDay").textContent = sel.getDate();
-  $("slMonth").textContent = cap1(MESES_C[sel.getMonth()].toLowerCase());
-  $("slWeek").textContent = cap1(SEMANA_C[weekIdx].toLowerCase());
-
-  const age = moonAge(sel), ph = moonPhase(age);
-  $("moonShadow").setAttribute("d", moonShadowPath(ph.f));
-
-  const fechaTxt = cap1(fmtFecha.format(sel));
-  $("cardDate").innerHTML = fechaTxt + (isToday ? '<span class="hoy-tag">HOY</span>' : "");
-  $("cardSub").textContent = "Día " + doy + " de " + n + " · semana " + isoWeek(sel);
-  $("cardMoon").innerHTML = "Fase lunar: <b>" + ph.name + "</b> · " + ph.illum + "% iluminada";
-  let ev = "";
-  if (fullMoons[doy]) ev += '<div class="ev-luna">● Luna llena: ' + fullMoons[doy] + "</div>";
-  if (meteorByDay[doy]) ev += '<div class="ev-lluvia">✦ Lluvia de meteoros: ' + meteorByDay[doy] + "</div>";
-  if (sel.getMonth() === 1 && sel.getDate() === 29) ev += '<div class="ev-cometa">¡29 de febrero! Año bisiesto.</div>';
-  if (cometInfo) {
-    ev += '<div class="ev-cometa">☄ El cometa bisiesto vuelve el ' + fmtFechaCorta.format(nextFeb29(sel)) + ".</div>";
-    if (isLeap(y)) ev += '<div class="ev-cometa">Este año es bisiesto: el 29 de febrero está en la órbita.</div>';
-  }
-  $("cardEvents").innerHTML = ev;
-
-  const line = e => {
-    const dd = diffDays(sel, e.date);
-    const cuando = dd === 1 ? "mañana" : "en " + dd + " días";
-    const name = e.label.replace(/ \(luna llena\)| \(lluvia de meteoros\)/, "");
-    return name + " · " + fmtDiaMes.format(e.date) + (e.date.getFullYear() !== y ? " de " + e.date.getFullYear() : "") + " (" + cuando + ")";
+function buildMachine() {
+  const host = $("machine");
+  const add = (cls, cx, cy, w, h, html, z) => {
+    const d = document.createElement("div"); d.className = cls; place(d, cx, cy, w, h); if (z) d.style.zIndex = z;
+    if (html) d.innerHTML = html; host.appendChild(d); return d;
   };
-  const lines = [];
-  const nf = nextOfKind(sel, "luna"), nm = nextOfKind(sel, "lluvia");
-  if (nf) lines.push("Próxima luna llena: " + line(nf));
-  if (nm) lines.push("Próxima lluvia: " + line(nm));
-  $("cardNext").innerHTML = lines.join("<br>");
-  $("cardNote").textContent = (y < 1900 || y > 2100) ? "En esta época las fases y fechas lunares son aproximadas." : "";
-  $("orbita").setAttribute("aria-label", "Calendario orbital. Fecha seleccionada: " + fechaTxt);
+  add("rotulo", 0, 0, 0, 0, "PERPETUO", 6);
+  const rot = host.lastChild; rot.style.cssText = "left:0;width:100%;top:" + pct(1540, BH) + ";z-index:6";
+  GEARS.forEach(g => {
+    g.wrap = add("g", g.cx, g.cy, g.size, g.size, '<img src="maquina/' + g.img + '.webp" alt="" draggable="false">', g.z);
+    g.el = g.wrap.firstChild; g.rot = 0;
+  });
+  GEARS.forEach(g => { if (g.hub) add("p tapa", g.cx, g.cy, 96 * g.hub, 96 * g.hub, '<img src="maquina/tapa.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">'); });
+  // marcos de lectura (ventana de latón) sobre el aro del día y las esferas
+  add("p marco", 530, 480 - 366, 150, 150, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
+  add("p marco", 270, 1175 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
+  add("p marco", 790, 1175 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
+  // Luna dentro del aro: disco con fase y bisel de latón
+  const lu = add("p luna", 530, 400, 330, 330, "", 8);
+  lu.innerHTML = '<svg viewBox="0 0 330 330" aria-hidden="true"><defs><clipPath id="lnClip"><circle cx="165" cy="165" r="125"/></clipPath></defs>' +
+    '<circle cx="165" cy="165" r="130" fill="#120b06"/><g clip-path="url(#lnClip)">' +
+    '<image href="moon-surface.png" x="40" y="40" width="250" height="250" preserveAspectRatio="xMidYMid slice"/>' +
+    '<path id="moonShadow" d="" fill="#0c0805" opacity=".93"/></g></svg>' +
+    '<img src="maquina/bisel.webp" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%">';
+  // placa de latón con el año
+  const pl = add("plate", 530, 612, 320, 84, '<span id="yearText">2026</span>', 9);
+}
+
+/* giro de cada motriz: acumulado y por el camino más corto, así nunca rebobina al pasar de 31 a 1 */
+const ROOT = { dia: { n: 31 }, mes: { n: 12 }, sem: { n: 7 } };
+function spinRoot(key, idx) {
+  const r = ROOT[key], g = byId[key], step = 360 / r.n, target = -idx * step;
+  g.rot += (((target - g.rot) % 360) + 540) % 360 - 180;
+}
+function applyRotations() {
+  GEARS.forEach(g => {
+    if (g.parent) { const p = byId[g.parent]; g.rot = -(p.T / g.T) * p.rot + (1 + p.T / g.T) * g.phi + 180 - 180 / g.T; }
+    g.el.style.transform = "rotate(" + g.rot.toFixed(3) + "deg)";
+  });
 }
 
 /* ---- Cambios de fecha ---- */
-function setSel(d) {
+function setSel(d, haptic) {
   const y = d.getFullYear();
   if (y < MIN_YEAR || y > MAX_YEAR) return;
-  sel = d; cometInfo = false; render();
+  sel = d; render();
+  if (haptic && navigator.vibrate) { try { navigator.vibrate(6); } catch (_) {} }
 }
-function moveDay(n) { const d = new Date(sel); d.setDate(d.getDate() + n); setSel(d); }
-function moveMonth(n) {
+function moveDay(n, h) { const d = new Date(sel); d.setDate(d.getDate() + n); setSel(d, h); }
+function moveMonth(n, h) {
   const d = new Date(sel), day = d.getDate();
   d.setDate(1); d.setMonth(d.getMonth() + n);
   d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
-  setSel(d);
+  setSel(d, h);
 }
 function goToday() { setSel(new Date(hoy)); }
+const STEP_OF = { week: n => moveDay(n, true), day: n => moveDay(n, true), month: n => moveMonth(n, true), year: n => moveMonth(12 * n, true) };
 
-/* ---- Arrastrar y tocar: el planeta por la órbita o cada anillo alrededor del centro.
-   El anillo agarrado es el más cercano al puntero; si no hay ninguno cerca, se mueve por la órbita. ---- */
-(function drag() {
-  const svg = $("orbita");
-  let dragging = false, lastAngle = 0, acc = 0, startX = 0, startY = 0, moved = 0, grab = null;
-  const toSvg = e => {
-    const r = svg.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width * 440, y: (e.clientY - r.top) / r.height * 440 };
+/* ======================== PINTAR ======================== */
+function render() {
+  const y = sel.getFullYear(), doy = dayOfYear(sel), n = daysInYear(y);
+  spinRoot("dia", sel.getDate() - 1); spinRoot("mes", sel.getMonth()); spinRoot("sem", (sel.getDay() + 6) % 7);
+  applyRotations();
+  $("yearText").textContent = y;
+
+  const isToday = sel.getTime() === hoy.getTime();
+  const fechaTxt = cap1(fmtFecha.format(sel));
+  $("cardDate").innerHTML = fechaTxt + (isToday ? '<span class="hoy-tag">HOY</span>' : "");
+  $("cardSub").textContent = "Día " + doy + " de " + n + " · semana " + isoWeek(sel);
+  const ph = moonPhase(moonAge(sel));
+  $("moonShadow").setAttribute("d", moonShadowPath(ph.f, 125, 165, 165));
+  $("moonShadow2").setAttribute("d", moonShadowPath(ph.f, 29, 32, 32));
+  $("cardMoon").innerHTML = "Fase lunar: <b>" + ph.name + "</b> · " + ph.illum + "% iluminada";
+  let ev = "";
+  eventsOf(y).filter(e => diffDays(e.date, sel) === 0).forEach(e => {
+    ev += e.kind === "luna" ? '<div class="ev-luna">● Luna llena: ' + e.name + "</div>"
+                            : '<div class="ev-lluvia">✦ Lluvia de meteoros: ' + e.name + "</div>";
+  });
+  if (sel.getMonth() === 1 && sel.getDate() === 29) ev += '<div class="ev-bis">¡29 de febrero! Año bisiesto.</div>';
+  $("cardEvents").innerHTML = ev;
+  const nm = nextOfKind(sel, "luna"), nl = nextOfKind(sel, "lluvia"), f29 = nextFeb29(sel);
+  let up = "";
+  if (nm) up += "<div><b>Próxima luna llena:</b> " + nm.name + " · " + fmtDiaMes.format(nm.date) + (nm.date.getFullYear() !== y ? " de " + nm.date.getFullYear() : "") + " (" + cuando(diffDays(sel, nm.date)) + ")</div>";
+  if (nl) up += "<div><b>Próxima lluvia de meteoros:</b> " + nl.name + " · " + fmtDiaMes.format(nl.date) + (nl.date.getFullYear() !== y ? " de " + nl.date.getFullYear() : "") + " (" + cuando(diffDays(sel, nl.date)) + ")</div>";
+  up += "<div><b>Próximo 29 de febrero:</b> " + fmtFechaCorta.format(f29) + "</div>";
+  $("cardNext").innerHTML = up;
+  $("cardNote").textContent = (y < 1900 || y > 2100) ? "En esta época las fases y fechas lunares son aproximadas." : "";
+  $("machine").setAttribute("aria-label", "Máquina de engranajes. Fecha: " + fechaTxt);
+}
+
+/* ---- Girar engranajes con el dedo o el ratón; tocar un número salta a él; rueda y arrastre vertical en la placa ---- */
+(function interact() {
+  const host = $("machine");
+  const toBoard = e => {
+    const r = host.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * BW, y: (e.clientY - r.top) / r.height * BH };
   };
-  const angleOf = e => { const p = toSvg(e); return Math.atan2(p.y - CY, p.x - CX) * 180 / Math.PI; };
-  function pickTarget(p) {
-    const dist = Math.hypot(p.x - CX, p.y - CY);
-    let best = "orbit", bestD = 15;
-    ["day", "month", "week"].forEach(k => {
-      const d = Math.abs(dist - RINGS[k]);
-      if (d < bestD) { bestD = d; best = k; }
-    });
-    return best;
+  const phiOf = (p, g) => Math.atan2(p.x - g.cx, -(p.y - g.cy)) * 180 / Math.PI;     // grados desde arriba, sentido horario
+  function pick(p) {
+    const dia = byId.dia, d0 = Math.hypot(p.x - dia.cx, p.y - dia.cy);
+    for (const k of ["mes", "sem"]) { const g = byId[k]; if (Math.hypot(p.x - g.cx, p.y - g.cy) <= 232) return k; }
+    if (d0 >= 312 && d0 <= 462) return "dia";
+    if (Math.abs(p.x - 530) <= 160 && Math.abs(p.y - 612) <= 42) return "year";
+    return null;
   }
-  const stepFor = mode => mode === "day" ? 360 / 31 : mode === "month" ? 30 : mode === "week" ? 360 / 7 : 360 / daysInYear(sel.getFullYear());
-  svg.addEventListener("pointerdown", e => {
-    dragging = true; moved = 0; acc = 0;
-    grab = pickTarget(toSvg(e));
-    lastAngle = angleOf(e); startX = e.clientX; startY = e.clientY;
-    svg.classList.add("dragging");
-    svg.setPointerCapture(e.pointerId);
+  const STEP = { dia: 360 / 31, mes: 30, sem: 360 / 7 };
+  let kind = null, lastPhi = 0, acc = 0, moved = 0, sx = 0, sy = 0, lastY = 0;
+  host.addEventListener("pointerdown", e => {
+    const p = toBoard(e); kind = pick(p);
+    if (!kind) return;
+    moved = 0; acc = 0; sx = e.clientX; sy = e.clientY; lastY = e.clientY;
+    if (kind !== "year") lastPhi = phiOf(p, byId[kind]);
+    host.classList.add("dragging"); host.setPointerCapture(e.pointerId);
   });
-  svg.addEventListener("pointermove", e => {
-    if (!dragging) return;
-    moved = Math.max(moved, Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY));
-    const a = angleOf(e);
-    let d = a - lastAngle;
-    if (d > 180) d -= 360;
-    if (d < -180) d += 360;
-    lastAngle = a; acc += d;
-    const step = stepFor(grab), move = grab === "month" ? moveMonth : moveDay;
-    while (acc >= step) { move(1); acc -= step; }
-    while (acc <= -step) { move(-1); acc += step; }
-  });
-  /* Toque sin arrastre. Con el puntero capturado, e.target siempre es el SVG, así que se
-     busca el elemento bajo el dedo y, si no hay, se deduce el día por la posición. */
-  function tap(e) {
-    const hit = document.elementFromPoint(e.clientX, e.clientY);
-    const dot = hit && hit.closest ? hit.closest("[data-doy]") : null;
-    const comet = hit && hit.closest ? hit.closest("[data-cometa]") : null;
-    const p = toSvg(e);
-    if (comet) { cometInfo = true; render(); return; }
-    if (grab === "orbit") {
-      const n = daysInYear(sel.getFullYear());
-      const rho = Math.hypot((p.x - CX) / RX, (p.y - CY) / RY);
-      if (dot) { setSel(dateFromDoy(sel.getFullYear(), +dot.dataset.doy)); return; }
-      if (rho > 0.8 && rho < 1.3) setSel(dateFromDoy(sel.getFullYear(), doyFromPoint(p, n)));
+  host.addEventListener("pointermove", e => {
+    if (!kind) return;
+    moved = Math.max(moved, Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy));
+    if (kind === "year") {
+      acc += e.clientY - lastY; lastY = e.clientY;
+      while (acc >= 34) { moveMonth(12, true); acc -= 34; }
+      while (acc <= -34) { moveMonth(-12, true); acc += 34; }
       return;
     }
-    // toque sobre un anillo: saltar a la etiqueta tocada
-    const count = ringCount[grab], step = 360 / count;
-    const ang = Math.atan2(p.y - CY, p.x - CX) * 180 / Math.PI;
-    const idx = ((Math.round((ang + 90 - ringRot[grab]) / step) % count) + count) % count;
-    if (grab === "day") {
-      const dim = new Date(sel.getFullYear(), sel.getMonth() + 1, 0).getDate();
-      const d = new Date(sel); d.setDate(Math.min(idx + 1, dim)); setSel(d);
-    } else if (grab === "month") {
-      moveMonth(idx - sel.getMonth());
-    } else {
-      moveDay(idx - ((sel.getDay() + 6) % 7));
-    }
-  }
-  svg.addEventListener("pointerup", e => {
-    if (!dragging) return;
-    dragging = false; svg.classList.remove("dragging");
-    if (moved < 6) tap(e);
+    const phi = phiOf(toBoard(e), byId[kind]);
+    let d = phi - lastPhi; if (d > 180) d -= 360; if (d < -180) d += 360;
+    lastPhi = phi; acc += d;
+    const step = STEP[kind], mv = kind === "mes" ? moveMonth : moveDay;
+    while (acc >= step) { mv(1, true); acc -= step; }       // sentido horario: siguiente
+    while (acc <= -step) { mv(-1, true); acc += step; }
   });
-  svg.addEventListener("pointercancel", () => { dragging = false; svg.classList.remove("dragging"); });
+  const end = e => {
+    if (!kind) return;
+    const k = kind; kind = null; host.classList.remove("dragging");
+    if (e.type !== "pointerup" || moved >= 6) return;
+    if (k === "year") { moveMonth((e.clientY - host.getBoundingClientRect().top) / host.getBoundingClientRect().height * BH > 612 ? 12 : -12, true); return; }
+    // toque: el número tocado pasa a la ventana de lectura
+    const g = byId[k], phi = phiOf(toBoard(e), g), n = ROOT[k].n, step = 360 / n;
+    const idx = ((Math.round((phi - g.rot) / step) % n) + n) % n;
+    if (k === "dia") {
+      const dim = daysInMonth(sel); if (idx + 1 > dim) return;
+      const d = new Date(sel); d.setDate(idx + 1); setSel(d, true);
+    } else if (k === "mes") moveMonth(idx - sel.getMonth(), true);
+    else moveDay(idx - ((sel.getDay() + 6) % 7), true);
+  };
+  host.addEventListener("pointerup", end);
+  host.addEventListener("pointercancel", end);
+  let wheelAt = 0;
+  host.addEventListener("wheel", e => {
+    const k = pick(toBoard(e)); if (!k) return;
+    e.preventDefault();
+    const now = performance.now(); if (now - wheelAt < 90) return; wheelAt = now;
+    const s = e.deltaY > 0 ? 1 : -1;
+    if (k === "mes") moveMonth(s, true); else if (k === "year") moveMonth(12 * s, true); else moveDay(s, true);
+  }, { passive: false });
 })();
 
 /* ---- Botones, selector de fecha y teclado ---- */
@@ -777,15 +528,12 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
 });
 
-/* ---- Cambio de día con la app abierta: al pasar la medianoche "hoy" se actualiza solo ---- */
+/* ---- Al pasar la medianoche con la app abierta, "hoy" se actualiza solo ---- */
 function refreshToday() {
   const t = new Date(); t.setHours(0, 0, 0, 0);
   if (t.getTime() === hoy.getTime()) return;
   const eraHoy = sel.getTime() === hoy.getTime();
-  hoy = t;
-  if (eraHoy) sel = new Date(t);
-  currentYear = null;
-  buildRings();   // las marcas de hoy de los anillos se mueven al nuevo día
+  hoy = t; if (eraHoy) sel = new Date(t);
   render();
 }
 setInterval(refreshToday, 60000);
@@ -793,22 +541,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 window.addEventListener("focus", refreshToday);
 
 /* ---- Inicio ---- */
-const app = document.querySelector(".app");
-let controlsTimer = null;
-function revealControls() {
-  app.classList.add("controls-open");
-  clearTimeout(controlsTimer);
-  controlsTimer = setTimeout(() => app.classList.remove("controls-open"), 8000);
-}
-app.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") revealControls(); });
-app.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.pointerType === "touch") revealControls(); });
-app.addEventListener("pointerdown", e => { if (e.pointerType === "touch") revealControls(); });
-app.addEventListener("pointerup", e => { if (e.pointerType === "touch") revealControls(); });
-app.addEventListener("focusin", revealControls);
-app.addEventListener("keydown", revealControls);
-buildRings();
+buildMachine();
 render();
-requestAnimationFrame(() => requestAnimationFrame(() => $("orbita").classList.add("ready")));
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
 
 /* ---- Service worker (PWA instalable, 100% offline tras la primera visita) ---- */
 if ("serviceWorker" in navigator) {

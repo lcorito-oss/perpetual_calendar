@@ -1,6 +1,6 @@
 {
-  "background_color": "#050510",
-  "description": "Calendario perpetuo orbital: el año es una órbita y hoy es un planeta. Tres anillos para día, mes y semana, fases de la Luna, cometa bisiesto, lunas llenas con nombre y lluvias de meteoros. Todo calculado en local, sin conexión.",
+  "background_color": "#1b110a",
+  "description": "Calendario perpetuo mecánico: engranajes de madera y latón que giran y engranan entre sí. Día, mes y semana, fases de la Luna y próximos eventos. Todo calculado en local, sin conexión.",
   "display": "standalone",
   "icons": [
     {
@@ -26,12 +26,12 @@
     }
   ],
   "lang": "es",
-  "name": "Órbita",
+  "name": "Perpetuo — calendario perpetuo de engranajes",
   "orientation": "any",
   "scope": ".",
-  "short_name": "Órbita",
+  "short_name": "Perpetuo",
   "start_url": ".",
-  "theme_color": "#050510",
+  "theme_color": "#1b110a",
   "id": "./",
   "categories": [
     "utilities",
