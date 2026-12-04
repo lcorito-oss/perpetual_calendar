@@ -1,7 +1,7 @@
 /* Perpetuo — service worker: guarda todos los archivos para usar la app 100% sin conexión.
    Estrategia "stale-while-revalidate": responde al instante desde la caché y, con conexión,
    actualiza los archivos en segundo plano; la versión nueva se ve en la siguiente apertura. */
-const CACHE = "perpetuo-v1";
+const CACHE = "perpetuo-v3";
 const FILES = [
   "./", "./index.html", "./manifest.json", "./moon-surface.png",
   "./fonts/Cardo-Bold.ttf",

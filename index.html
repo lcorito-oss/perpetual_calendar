@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Perpetuo — Calendario perpetuo de engranajes</title>
-<meta name="description" content="Calendario perpetuo mecánico: engranajes de madera y latón que giran y engranan entre sí. Día, mes y semana, fases de la Luna y próximos eventos. Todo en local, sin conexión.">
+<meta name="description" content="Calendario perpetuo mecánico: ruedas de día, mes y semana con un piñón de enlace entre día y semana. Fases de la Luna y próximos eventos, todo calculado en local.">
 <meta name="theme-color" content="#1b110a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -180,7 +180,7 @@
     </div>
   </div>
 
-  <p class="hint">Gira un engranaje con el dedo (el aro grande es el día, las dos esferas son el mes y la semana), o toca un número. En teclado: ← → día, ↑ ↓ semana, Re Pág / Av Pág mes, Inicio hoy.</p>
+  <p class="hint">Gira los engranajes del día, mes o semana, o toca un número. Un piñón enlaza las ruedas del día y la semana. En teclado: ← → día, ↑ ↓ semana, Re Pág / Av Pág mes, Inicio hoy.</p>
   <footer>Perpetuo · todo se calcula en tu dispositivo, sin conexión</footer>
 </main>
 
@@ -313,8 +313,8 @@ let sel = new Date(hoy);
 const BW = 1060, BH = 1600;
 const GEARS = [
   { id: "dia", img: "dia", size: 922, cx: 530, cy: 480, T: 62, Rp: 437.1, root: "dia", z: 2 },
-  { id: "mes", img: "mes", size: 476, cx: 270, cy: 1175, T: 30, Rp: 214.0, root: "mes", z: 3, hub: 0.9 },
-  { id: "sem", img: "sem", size: 476, cx: 790, cy: 1175, T: 30, Rp: 214.0, root: "sem", z: 3, hub: 0.9 },
+  { id: "mes", img: "mes", size: 476, cx: 262, cy: 1193, T: 30, Rp: 214.0, root: "mes", z: 3, hub: 0.9 },
+  { id: "sem", img: "sem", size: 476, cx: 798, cy: 1193, T: 30, Rp: 214.0, root: "sem", z: 3, hub: 0.9 },
   { id: "p1", img: "p1", size: 246, T: 14, Rp: 98.7, parent: "dia", dir: 223, z: 4, hub: 0.55 },
   { id: "p2", img: "p2", size: 202, T: 11, Rp: 77.5, parent: "dia", dir: 317, z: 4, hub: 0.5 },
   { id: "p3", img: "p3", size: 160, T: 8,  Rp: 56.4, parent: "dia", dir: 143, z: 4, hub: 0.45 },
@@ -322,7 +322,8 @@ const GEARS = [
   { id: "p4", img: "p4", size: 220, T: 12, Rp: 85.6, parent: "mes", dir: 118, z: 4, hub: 0.55 },
   { id: "p6", img: "p6", size: 176, T: 9,  Rp: 64.2, parent: "p4",  dir: 20,  z: 5, hub: 0.45 },
   { id: "p5", img: "p5", size: 220, T: 12, Rp: 85.6, parent: "sem", dir: 62,  z: 4, hub: 0.55 },
-  { id: "p7", img: "p7", size: 176, T: 9,  Rp: 64.2, parent: "p5",  dir: 160, z: 5, hub: 0.45 }
+  { id: "p7", img: "p7", size: 176, T: 9,  Rp: 64.2, parent: "p5",  dir: 160, z: 5, hub: 0.45 },
+  { id: "p10", img: "p3", size: 160, T: 8, Rp: 56.4, bridge: ["dia", "sem"], dirA: 69.4, dirB: 249.5, z: 4, hub: 0.45 }
 ];
 const byId = {};
 GEARS.forEach(g => { byId[g.id] = g; });
@@ -331,6 +332,9 @@ GEARS.forEach(g => {
     const p = byId[g.parent], b = g.dir * Math.PI / 180, d = p.Rp + g.Rp;
     g.cx = p.cx + d * Math.cos(b); g.cy = p.cy + d * Math.sin(b);
     g.phi = Math.atan2(g.cx - p.cx, -(g.cy - p.cy)) * 180 / Math.PI;
+  } else if (g.bridge) {                            // piñón diferencial entre dos ruedas motrices
+    const p = byId[g.bridge[0]], b = g.dirA * Math.PI / 180, d = p.Rp + g.Rp;
+    g.cx = p.cx + d * Math.cos(b); g.cy = p.cy + d * Math.sin(b);
   }
 });
 const pct = (v, total) => (v / total * 100).toFixed(4) + "%";
@@ -353,8 +357,8 @@ function buildMachine() {
   GEARS.forEach(g => { if (g.hub) add("p tapa", g.cx, g.cy, 96 * g.hub, 96 * g.hub, '<img src="maquina/tapa.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">'); });
   // marcos de lectura (ventana de latón) sobre el aro del día y las esferas
   add("p marco", 530, 480 - 366, 150, 150, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
-  add("p marco", 270, 1175 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
-  add("p marco", 790, 1175 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
+  add("p marco", 262, 1193 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
+  add("p marco", 798, 1193 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
   // Luna dentro del aro: disco con fase y bisel de latón
   const lu = add("p luna", 530, 400, 330, 330, "", 8);
   lu.innerHTML = '<svg viewBox="0 0 330 330" aria-hidden="true"><defs><clipPath id="lnClip"><circle cx="165" cy="165" r="125"/></clipPath></defs>' +
@@ -375,6 +379,14 @@ function spinRoot(key, idx) {
 function applyRotations() {
   GEARS.forEach(g => {
     if (g.parent) { const p = byId[g.parent]; g.rot = -(p.T / g.T) * p.rot + (1 + p.T / g.T) * g.phi + 180 - 180 / g.T; }
+    else if (g.bridge) {
+      const contactAngles = g.bridge.map((id, i) => {
+        const p = byId[id], dir = i === 0 ? g.dirA : g.dirB;
+        const phi = Math.atan2(g.cx - p.cx, -(g.cy - p.cy)) * 180 / Math.PI;
+        return -(p.T / g.T) * p.rot + (1 + p.T / g.T) * phi + 180 - 180 / g.T;
+      });
+      g.rot = (contactAngles[0] + contactAngles[1]) / 2;
+    }
     g.el.style.transform = "rotate(" + g.rot.toFixed(3) + "deg)";
   });
 }

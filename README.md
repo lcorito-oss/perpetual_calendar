@@ -27,6 +27,8 @@ No existe una fecha imposible: el 31 de febrero no se puede poner.
 | **Elegir fecha** | Cualquier fecha entre 1583 y 9999 |
 | Teclado | ← → día · ↑ ↓ semana · Re Pág / Av Pág mes (con Mayús, año) · Inicio hoy |
 
+Un **piñón de enlace** conecta las ruedas del día y la semana, sin tapar los números. Se quitaron los piñones que estaban entre día y mes y entre mes y semana.
+
 Si dejas la app abierta y pasa la medianoche, **Hoy** se actualiza solo.
 
 ## Cómo funciona el mecanismo
@@ -40,6 +42,8 @@ engranajes pequeños de las esquinas engranan con ellos, y su ángulo sale de la
 (`T`: número de dientes; `φ`: dirección del padre al hijo). Con ella, un diente del padre cae siempre
 en un hueco del hijo, en cualquier fecha y durante todo el giro. Los giros se acumulan por el camino
 más corto, así que al pasar del 31 al 1 el aro avanza un paso en lugar de rebobinar.
+
+El piñón de enlace ocupa el espacio entre las ruedas de día y semana. La fecha seleccionada sigue siendo la referencia para que el cambio de mes ocurra en el día correcto y febrero respete los años bisiestos.
 
 ## Sobre las imágenes (madera real, no vectores)
 
