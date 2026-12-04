@@ -245,13 +245,15 @@ function moonPhase(age) {
   const illum = Math.round((1 - Math.cos(2 * Math.PI * f)) / 2 * 100);
   let name;
   if (age < 1.84566 || age >= 27.68493) name = "Nueva";
+  else if (age < 3.69132)  name = "Creciente joven";
   else if (age < 5.53699)  name = "Creciente";
   else if (age < 9.22831)  name = "Cuarto creciente";
   else if (age < 12.91963) name = "Gibosa creciente";
   else if (age < 16.61096) name = "Llena";
   else if (age < 20.30228) name = "Gibosa menguante";
   else if (age < 23.99361) name = "Cuarto menguante";
-  else name = "Menguante";
+  else if (age < 25.83928) name = "Menguante";
+  else name = "Luna vieja";
   return { name, illum, f };
 }
 function moonShadowPath(f, R, cx, cy) {
