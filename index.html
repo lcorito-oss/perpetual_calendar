@@ -75,11 +75,11 @@
     background: radial-gradient(circle at 35% 30%, #fff4c9, #b98a2c 55%, #6e4d10); box-shadow: 0 .15cqw .25cqw rgba(0,0,0,.6); }
   .plate::before { left: 2.4cqw; } .plate::after { right: 2.4cqw; }
   .plate span { font: 700 9.2cqw/1 var(--serif); letter-spacing: .08em; color: #4a3008; text-shadow: 0 .2cqw 0 rgba(255,244,200,.85), 0 -.12cqw 0 rgba(60,35,0,.4); }
-  .rotulo { position: absolute; z-index: 9; left: 0; width: 100%; text-align: center; font: 700 2.4cqw/1 var(--serif); letter-spacing: .6em; text-indent: .6em; color: rgba(255,220,160,.55); text-shadow: 0 -.15cqw 0 rgba(0,0,0,.7); }
+  .rotulo { position: absolute; z-index: 9; left: 0; width: 100%; text-align: center; font: 700 2.4cqw/1 var(--serif); letter-spacing: .6em; text-indent: .6em; color: rgba(255,220,160,.85); text-shadow: 0 -.15cqw 0 rgba(0,0,0,.7); }
 
 /* ================= TARJETA DE PAPEL ================= */
   .paper {
-    position: relative; margin-top: 7cqw; padding: 18px 16px 14px; border-radius: 4px 4px 10px 10px; color: var(--ink);
+    position: relative; margin-top: 3cqw; padding: 18px 16px 14px; border-radius: 4px 4px 10px 10px; color: var(--ink);
     background: var(--tx-papel) center / 420px auto;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 14px 22px rgba(0,0,0,.5), 0 2px 3px rgba(0,0,0,.5);
   }
@@ -128,6 +128,12 @@
   footer { text-align: center; color: #b9a581; font-size: 12px; margin-top: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 
   
+  @media (min-width: 1000px) {   /* escritorio: la máquina a la izquierda, tarjeta y botones a la derecha */
+    .app { max-width: 1080px; display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .machine { grid-column: 1; grid-row: 1 / span 6; }
+    .paper, .keys, .actions, .hint, footer { grid-column: 2; }
+    .paper { margin-top: 0; }
+  }
   @media (prefers-reduced-motion: reduce) { .ready .g img { transition: none; } .keycap { transition: none; } }
 </style>
 </head>
@@ -332,7 +338,7 @@ GEARS.forEach(g => {
     const p = byId[g.parent], b = g.dir * Math.PI / 180, d = p.Rp + g.Rp;
     g.cx = p.cx + d * Math.cos(b); g.cy = p.cy + d * Math.sin(b);
     g.phi = Math.atan2(g.cx - p.cx, -(g.cy - p.cy)) * 180 / Math.PI;
-  } else if (g.bridge) {                            // piñón diferencial entre dos ruedas motrices
+  } else if (g.bridge) {                           // piñón diferencial entre dos ruedas motrices
     const p = byId[g.bridge[0]], b = g.dirA * Math.PI / 180, d = p.Rp + g.Rp;
     g.cx = p.cx + d * Math.cos(b); g.cy = p.cy + d * Math.sin(b);
   }
@@ -359,15 +365,15 @@ function buildMachine() {
   add("p marco", 530, 480 - 366, 150, 150, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
   add("p marco", 262, 1193 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
   add("p marco", 798, 1193 - 168, 142, 142, '<img src="maquina/marco.webp" alt="" draggable="false" style="width:100%;height:100%;display:block">');
-  // Luna dentro del aro: disco con fase y bisel de latón
-  const lu = add("p luna", 530, 400, 330, 330, "", 8);
-  lu.innerHTML = '<svg viewBox="0 0 330 330" aria-hidden="true"><defs><clipPath id="lnClip"><circle cx="165" cy="165" r="125"/></clipPath></defs>' +
-    '<circle cx="165" cy="165" r="130" fill="#120b06"/><g clip-path="url(#lnClip)">' +
-    '<image href="moon-surface.png" x="40" y="40" width="250" height="250" preserveAspectRatio="xMidYMid slice"/>' +
+  // Luna dentro del aro: disco con fase y bisel de latón (440: llena mejor el hueco del aro)
+  const lu = add("p luna", 530, 420, 440, 440, "", 8);
+  lu.innerHTML = '<svg viewBox="0 0 440 440" aria-hidden="true"><defs><clipPath id="lnClip"><circle cx="220" cy="220" r="167"/></clipPath></defs>' +
+    '<circle cx="220" cy="220" r="173" fill="#120b06"/><g clip-path="url(#lnClip)">' +
+    '<image href="moon-surface.png" x="53" y="53" width="333" height="333" preserveAspectRatio="xMidYMid slice"/>' +
     '<path id="moonShadow" d="" fill="#0c0805" opacity=".93"/></g></svg>' +
     '<img src="maquina/bisel.webp" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%">';
-  // placa de latón con el año
-  const pl = add("plate", 530, 612, 320, 84, '<span id="yearText">2026</span>', 9);
+  // placa de latón con el año (bajada para dejar sitio a la Luna ampliada)
+  const pl = add("plate", 530, 680, 320, 84, '<span id="yearText">2026</span>', 9);
 }
 
 /* giro de cada motriz: acumulado y por el camino más corto, así nunca rebobina al pasar de 31 a 1 */
@@ -420,7 +426,7 @@ function render() {
   $("cardDate").innerHTML = fechaTxt + (isToday ? '<span class="hoy-tag">HOY</span>' : "");
   $("cardSub").textContent = "Día " + doy + " de " + n + " · semana " + isoWeek(sel);
   const ph = moonPhase(moonAge(sel));
-  $("moonShadow").setAttribute("d", moonShadowPath(ph.f, 125, 165, 165));
+  $("moonShadow").setAttribute("d", moonShadowPath(ph.f, 167, 220, 220));
   $("moonShadow2").setAttribute("d", moonShadowPath(ph.f, 29, 32, 32));
   $("cardMoon").innerHTML = "Fase lunar: <b>" + ph.name + "</b> · " + ph.illum + "% iluminada";
   let ev = "";
@@ -452,7 +458,7 @@ function render() {
     const dia = byId.dia, d0 = Math.hypot(p.x - dia.cx, p.y - dia.cy);
     for (const k of ["mes", "sem"]) { const g = byId[k]; if (Math.hypot(p.x - g.cx, p.y - g.cy) <= 232) return k; }
     if (d0 >= 312 && d0 <= 462) return "dia";
-    if (Math.abs(p.x - 530) <= 160 && Math.abs(p.y - 612) <= 42) return "year";
+    if (Math.abs(p.x - 530) <= 160 && Math.abs(p.y - 680) <= 42) return "year";
     return null;
   }
   const STEP = { dia: 360 / 31, mes: 30, sem: 360 / 7 };
@@ -484,7 +490,7 @@ function render() {
     if (!kind) return;
     const k = kind; kind = null; host.classList.remove("dragging");
     if (e.type !== "pointerup" || moved >= 6) return;
-    if (k === "year") { moveMonth((e.clientY - host.getBoundingClientRect().top) / host.getBoundingClientRect().height * BH > 612 ? 12 : -12, true); return; }
+    if (k === "year") { moveMonth((e.clientY - host.getBoundingClientRect().top) / host.getBoundingClientRect().height * BH > 680 ? 12 : -12, true); return; }
     // toque: el número tocado pasa a la ventana de lectura
     const g = byId[k], phi = phiOf(toBoard(e), g), n = ROOT[k].n, step = 360 / n;
     const idx = ((Math.round((phi - g.rot) / step) % n) + n) % n;

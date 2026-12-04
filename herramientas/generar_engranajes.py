@@ -163,15 +163,15 @@ Rp_ring = M_RING * 62 / 2
 specs["dia"] = make_gear("dia.webp", WOOD_L, 120, 80, 62, Rp_ring, M_RING, hole=312, bev=9,
                          labels=[str(i) for i in range(1, 32)], ink=(62, 28, 10), label_r=366, label_size=62, label_stroke=0,
                          lines=((324, 1.8), (428, 1.8)))
-# --- esferas del MES (12) y de la SEMANA (7): madera oscura con letras de latón incrustadas ---
+# --- esferas del MES (12) y de la SEMANA (7): madera clara como el aro del día, letras grabadas oscuras ---
 Rp_dial = M_DIAL * 30 / 2
 MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
 SEM = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"]
-specs["mes"] = make_gear("mes.webp", WOOD_D, 300, 200, 30, Rp_dial, M_DIAL, bev=8,
-                         labels=MESES, inlayc=(232, 190, 108), label_r=168, label_size=30, label_stroke=0,
+specs["mes"] = make_gear("mes.webp", WOOD_L, 300, 200, 30, Rp_dial, M_DIAL, bev=8,
+                         labels=MESES, ink=(62, 28, 10), label_r=168, label_size=30, label_stroke=0,
                          lines=((196, 1.8), (96, 1.6)))
-specs["sem"] = make_gear("sem.webp", WOOD_D, 700, 500, 30, Rp_dial, M_DIAL, bev=8,
-                         labels=SEM, inlayc=(232, 190, 108), label_r=168, label_size=39, label_stroke=0,
+specs["sem"] = make_gear("sem.webp", WOOD_L, 700, 500, 30, Rp_dial, M_DIAL, bev=8,
+                         labels=SEM, ink=(62, 28, 10), label_r=168, label_size=39, label_stroke=0,
                          lines=((196, 1.8), (96, 1.6)))
 # --- piñones y engranajes intermedios ---
 def Rp_t(T, m): return m * T / 2
@@ -218,17 +218,17 @@ alpha = outer * (1 - inner)
 alb = crop(BRASS, W_, H_, 100, 300).copy()
 static_piece("marco.webp", W_, H_, alpha, alb, 8, dark=0.55)
 
-# bisel de la Luna: anillo de latón
-S2 = 330
+# bisel de la Luna: anillo de latón (440, a juego con la Luna ampliada en index.html)
+S2 = 440
 r, th = grid(S2, S2, S2 / 2, S2 / 2)
-alpha = aa(158 - r) * aa(r - 124)
+alpha = aa(211 - r) * aa(r - 165)
 alb = crop(BRASS, S2, S2, 50, 200).copy()
 for k in range(24):                                   # remaches
     a = k * 2 * np.pi / 24
-    cx_, cy_ = S2 / 2 + 141 * np.sin(a), S2 / 2 - 141 * np.cos(a)
-    dot = aa(5.0 - np.hypot(np.mgrid[0:S2, 0:S2][1] - cx_, np.mgrid[0:S2, 0:S2][0] - cy_))
+    cx_, cy_ = S2 / 2 + 188 * np.sin(a), S2 / 2 - 188 * np.cos(a)
+    dot = aa(6.7 - np.hypot(np.mgrid[0:S2, 0:S2][1] - cx_, np.mgrid[0:S2, 0:S2][0] - cy_))
     alb = alb * (1 - 0.45 * dot[..., None])
-static_piece("bisel.webp", S2, S2, alpha, alb, 12, dark=0.58)
+static_piece("bisel.webp", S2, S2, alpha, alb, 16, dark=0.58)
 
 # ---------------- tablero ----------------
 BW, BH = 1060, 1600
